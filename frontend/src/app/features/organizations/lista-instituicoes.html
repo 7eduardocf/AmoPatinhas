@@ -1,0 +1,126 @@
+@let estadoAtual = estado();
+
+<div class="conteiner pagina">
+  <header>
+    <h1>ONGs e clínicas veterinárias</h1>
+    <p class="lide">Instituições que resgatam, tratam e encaminham animais para adoção em Manaus.</p>
+  </header>
+
+  <mat-button-toggle-group
+    class="filtro-tipo"
+    [value]="tipo()"
+    (change)="filtrar($event.value)"
+    aria-label="Tipo de instituição"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="todas">Todas</mat-button-toggle>
+    <mat-button-toggle value="ong">ONGs</mat-button-toggle>
+    <mat-button-toggle value="clinica">Clínicas</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  @if (estadoAtual.status === 'carregando') {
+    <app-estado-carregando texto="Carregando instituições" />
+  } @else if (estadoAtual.status === 'erro') {
+    <app-estado-mensagem
+      tom="erro"
+      icone="cloud-off"
+      titulo="Não foi possível carregar as instituições"
+      [texto]="estadoAtual.erro.mensagem"
+    >
+      <button mat-stroked-button type="button" (click)="recarregar()">
+        <mat-icon svgIcon="refresh" aria-hidden="true" />
+        Tentar novamente
+      </button>
+    </app-estado-mensagem>
+  } @else {
+    @if (estadoAtual.dados.dadosDemonstrativos) {
+      <app-aviso-demonstrativo texto="As instituições listadas são fictícias e servem para testar o sistema." />
+    }
+
+    @if (estadoAtual.dados.itens.length) {
+      <ul class="instituicoes">
+        @for (instituicao of estadoAtual.dados.itens; track instituicao.id) {
+          <li class="instituicao">
+            <div class="cabeca">
+              <mat-icon
+                [svgIcon]="instituicao.tipo === 'ong' ? 'volunteer-activism' : 'stethoscope'"
+                aria-hidden="true"
+              />
+              <div>
+                <h2>{{ instituicao.nome }}</h2>
+                <span class="tipo">{{ instituicao.tipo | rotulo: 'instituicao' }}</span>
+              </div>
+            </div>
+
+            @if (instituicao.descricao) {
+              <p>{{ instituicao.descricao }}</p>
+            }
+
+            <dl class="lista-dados">
+              <div>
+                <dt>Bairro</dt>
+                <dd>{{ instituicao.bairro ?? 'Não informado' }}</dd>
+              </div>
+              @if (instituicao.endereco) {
+                <div>
+                  <dt>Endereço</dt>
+                  <dd>{{ instituicao.endereco }}</dd>
+                </div>
+              }
+              @if (instituicao.horario) {
+                <div>
+                  <dt>Atendimento</dt>
+                  <dd>{{ instituicao.horario }}</dd>
+                </div>
+              }
+              @if (instituicao.servicos.length) {
+                <div>
+                  <dt>Serviços</dt>
+                  <dd>{{ instituicao.servicos.join(', ') }}</dd>
+                </div>
+              }
+              @if (instituicao.tipo === 'ong') {
+                <div>
+                  <dt>Animais sob cuidado</dt>
+                  <dd>{{ instituicao.animaisSobCuidado }}</dd>
+                </div>
+              }
+            </dl>
+
+            <p class="contatos">
+              @if (instituicao.telefone) {
+                <a [href]="'tel:' + instituicao.telefone">
+                  <mat-icon svgIcon="call" aria-hidden="true" />
+                  {{ instituicao.telefone }}
+                </a>
+              }
+              @if (instituicao.email) {
+                <a [href]="'mailto:' + instituicao.email">
+                  <mat-icon svgIcon="mail" aria-hidden="true" />
+                  {{ instituicao.email }}
+                </a>
+              }
+              @if (instituicao.site) {
+                <a [href]="instituicao.site" target="_blank" rel="noopener">
+                  <mat-icon svgIcon="language" aria-hidden="true" />
+                  Site
+                </a>
+              }
+            </p>
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-estado-mensagem
+        icone="search-off"
+        titulo="Nenhuma instituição cadastrada nesta categoria"
+        texto="Escolha outra opção acima para ver as demais instituições."
+      />
+    }
+  }
+
+  <p class="nota-mapa">
+    <mat-icon svgIcon="construction" aria-hidden="true" />
+    A visualização das instituições em um mapa está em desenvolvimento.
+  </p>
+</div>

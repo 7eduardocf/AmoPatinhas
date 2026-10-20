@@ -1,0 +1,51 @@
+<article class="plaquinha">
+  <span class="argola" aria-hidden="true"></span>
+  <span class="furo" aria-hidden="true"></span>
+
+  @if (animal().fotoUrl) {
+    <img class="foto" [src]="animal().fotoUrl" [alt]="'Foto de ' + nomeExibido()" loading="lazy" />
+  }
+
+  <p class="especie">{{ especieESexo() }}</p>
+
+  <h3 class="nome">
+    @if (comLink()) {
+      <a class="link-esticado" [routerLink]="['/animais', animal().codigo]">{{ nomeExibido() }}</a>
+    } @else {
+      {{ nomeExibido() }}
+    }
+  </h3>
+  <p class="codigo codigo-gravado">{{ animal().codigo }}</p>
+
+  <dl class="dados">
+    <div>
+      <dt>Idade</dt>
+      <dd>{{ animal().idadeEstimadaMeses | idade }}</dd>
+    </div>
+    <div>
+      <dt>Porte</dt>
+      <dd>{{ animal().porte ? (animal().porte | rotulo: 'porte') : 'Não informado' }}</dd>
+    </div>
+  </dl>
+
+  @if (animal().bairro) {
+    <p class="bairro">
+      <mat-icon svgIcon="location-on" aria-hidden="true" />
+      <span><span class="apenas-leitor-de-tela">Bairro: </span>{{ animal().bairro }}</span>
+    </p>
+  }
+
+  @if (selos().length) {
+    <ul class="selos" aria-label="Cuidados registrados">
+      @for (selo of selos(); track selo) {
+        <li>{{ selo }}</li>
+      }
+    </ul>
+  }
+
+  @if (mostrarSituacao()) {
+    <p class="situacao" [attr.data-situacao]="animal().situacao">
+      {{ animal().situacao | rotulo: 'situacao' }}
+    </p>
+  }
+</article>

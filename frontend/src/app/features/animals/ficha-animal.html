@@ -1,0 +1,207 @@
+@let estadoAtual = estado();
+
+<div class="conteiner pagina">
+  <button mat-button type="button" class="voltar" (click)="voltar()">
+    <mat-icon svgIcon="arrow-back" aria-hidden="true" />
+    Voltar
+  </button>
+
+  @if (estadoAtual.status === 'carregando') {
+    <app-estado-carregando texto="Carregando a ficha do animal" />
+  } @else if (estadoAtual.status === 'erro') {
+    @if (estadoAtual.erro.status === 404) {
+      <app-estado-mensagem icone="search-off" titulo="Animal não encontrado" [texto]="estadoAtual.erro.mensagem">
+        <a mat-stroked-button routerLink="/animais">Buscar outro animal</a>
+      </app-estado-mensagem>
+    } @else {
+      <app-estado-mensagem
+        tom="erro"
+        icone="cloud-off"
+        titulo="Não foi possível carregar a ficha"
+        [texto]="estadoAtual.erro.mensagem"
+      >
+        <button mat-stroked-button type="button" (click)="recarregar()">
+          <mat-icon svgIcon="refresh" aria-hidden="true" />
+          Tentar novamente
+        </button>
+      </app-estado-mensagem>
+    }
+  } @else {
+    @let animal = estadoAtual.dados.animal;
+    @let responsavel = animal.responsavel;
+
+    <article class="ficha">
+      <div class="coluna-plaquinha">
+        <app-plaquinha [animal]="animal" tamanho="grande" [comLink]="false" [mostrarSituacao]="true" />
+      </div>
+
+      <div class="coluna-dados">
+        <h1>{{ animal.nome ?? 'Animal sem nome' }}</h1>
+        <p class="situacao">
+          <span class="selo-situacao" [attr.data-situacao]="animal.situacao">
+            {{ animal.situacao | rotulo: 'situacao' }}
+          </span>
+          @if (animal.dataResgate) {
+            <span class="texto-apoio">
+              {{ animal.sexo === 'femea' ? 'Resgatada' : 'Resgatado' }} em {{ animal.dataResgate | dataBr }}
+            </span>
+          }
+        </p>
+
+        @if (animal.descricao) {
+          <p class="descricao">{{ animal.descricao }}</p>
+        }
+
+        @if (animal.situacao === 'disponivel') {
+          <div class="acoes">
+            <a mat-flat-button [routerLink]="['/solicitar-adocao', animal.codigo]">
+              <mat-icon svgIcon="favorite" aria-hidden="true" />
+              Quero adotar
+            </a>
+          </div>
+        } @else if (animal.situacao === 'perdido') {
+          <div class="acoes">
+            <a mat-flat-button [routerLink]="['/avisar-encontrado', animal.codigo]">
+              <mat-icon svgIcon="location-on" aria-hidden="true" />
+              Avisar que encontrei
+            </a>
+          </div>
+        }
+
+        @if (estadoAtual.dados.dadosDemonstrativos) {
+          <app-aviso-demonstrativo texto="Este animal é fictício e faz parte dos dados de teste do sistema." />
+        }
+
+        <section aria-labelledby="titulo-caracteristicas">
+          <h2 id="titulo-caracteristicas">Características</h2>
+          <dl class="lista-dados">
+            <div>
+              <dt>Espécie</dt>
+              <dd>{{ animal.especie | rotulo: 'especie' }}</dd>
+            </div>
+            <div>
+              <dt>Raça</dt>
+              <dd>{{ animal.raca ?? 'Sem raça definida ou não informada' }}</dd>
+            </div>
+            <div>
+              <dt>Sexo</dt>
+              <dd>{{ animal.sexo | rotulo: 'sexo' }}</dd>
+            </div>
+            <div>
+              <dt>Idade estimada</dt>
+              <dd>{{ animal.idadeEstimadaMeses | idade }}</dd>
+            </div>
+            <div>
+              <dt>Porte</dt>
+              <dd>{{ animal.porte ? (animal.porte | rotulo: 'porte') : 'Não informado' }}</dd>
+            </div>
+            <div>
+              <dt>Cor</dt>
+              <dd>{{ animal.cor ?? 'Não informada' }}</dd>
+            </div>
+            @if (animal.caracteristicas) {
+              <div class="largo">
+                <dt>Sinais particulares</dt>
+                <dd>{{ animal.caracteristicas }}</dd>
+              </div>
+            }
+            <div>
+              <dt>Bairro de referência</dt>
+              <dd>{{ animal.bairro ?? 'Não informado' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="titulo-identificacao">
+          <h2 id="titulo-identificacao">Identificação</h2>
+          <dl class="lista-dados">
+            <div>
+              <dt>Código no AmoPatinhas</dt>
+              <dd class="codigo-gravado">{{ animal.codigo }}</dd>
+            </div>
+            <div>
+              <dt>Microchip</dt>
+              <dd>
+                @if (animal.possuiMicrochip) {
+                  <mat-icon svgIcon="memory" aria-hidden="true" />
+                  Sim, número terminado em {{ animal.microchipFinal }}
+                } @else {
+                  Não registrado
+                }
+              </dd>
+            </div>
+          </dl>
+          <p class="nota">Por privacidade, o número completo do microchip não aparece nesta página.</p>
+        </section>
+
+        <section aria-labelledby="titulo-saude">
+          <h2 id="titulo-saude">Ficha de saúde</h2>
+          @if (animal.historicoSaude.length) {
+            <ol class="linha-do-tempo">
+              @for (registro of animal.historicoSaude; track $index) {
+                <li>
+                  <time [attr.datetime]="registro.data">{{ registro.data | dataBr }}</time>
+                  <mat-icon [svgIcon]="iconeSaude(registro.tipo)" aria-hidden="true" />
+                  <div>
+                    <strong>{{ registro.tipo | rotulo: 'saude' }}</strong>
+                    @if (registro.descricao !== (registro.tipo | rotulo: 'saude')) {
+                      <span>{{ registro.descricao }}</span>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="texto-apoio">Nenhum registro de saúde até agora.</p>
+          }
+        </section>
+
+        <section aria-labelledby="titulo-responsavel">
+          <h2 id="titulo-responsavel">Responsável</h2>
+          @if (responsavel && responsavel.tipo === 'instituicao') {
+            <div class="responsavel">
+              <mat-icon
+                [svgIcon]="responsavel.tipoInstituicao === 'ong' ? 'volunteer-activism' : 'stethoscope'"
+                aria-hidden="true"
+              />
+              <div>
+                <strong>{{ responsavel.nome }}</strong>
+                <span>
+                  {{ responsavel.tipoInstituicao | rotulo: 'instituicao' }}
+                  @if (responsavel.bairro) {
+                    no bairro {{ responsavel.bairro }}
+                  }
+                </span>
+                <span class="texto-apoio">Responsável desde {{ responsavel.desde | dataBr }}</span>
+                <p class="contatos">
+                  @if (responsavel.telefone) {
+                    <a [href]="'tel:' + responsavel.telefone">
+                      <mat-icon svgIcon="call" aria-hidden="true" />
+                      {{ responsavel.telefone }}
+                    </a>
+                  }
+                  @if (responsavel.email) {
+                    <a [href]="'mailto:' + responsavel.email">
+                      <mat-icon svgIcon="mail" aria-hidden="true" />
+                      {{ responsavel.email }}
+                    </a>
+                  }
+                </p>
+              </div>
+            </div>
+          } @else if (responsavel && responsavel.tipo === 'tutor') {
+            <p class="responsavel tutor">
+              <mat-icon svgIcon="lock" aria-hidden="true" />
+              <span>
+                Este animal tem tutor desde {{ responsavel.desde | dataBr }}. Os dados pessoais do tutor
+                são protegidos e não aparecem para o público.
+              </span>
+            </p>
+          } @else {
+            <p class="texto-apoio">Nenhum responsável registrado.</p>
+          }
+        </section>
+      </div>
+    </article>
+  }
+</div>

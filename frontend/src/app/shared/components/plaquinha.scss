@@ -1,0 +1,218 @@
+:host {
+  display: block;
+  height: 100%;
+  padding-top: 18px; // espaço para a argola acima do cartão
+}
+
+.plaquinha {
+  position: relative;
+  height: 100%;
+  background: var(--papel);
+  border: 1.5px solid var(--linha);
+  border-radius: 28px 28px 18px 18px;
+  padding: 2.3rem 1.25rem 1.25rem;
+  text-align: center;
+  transition: border-color 160ms ease;
+}
+
+.plaquinha:hover,
+.plaquinha:focus-within {
+  border-color: var(--mata);
+}
+
+// Argola de latão que passa pelo furo da plaquinha
+.argola {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  width: 26px;
+  height: 30px;
+  margin-left: -13px;
+  border: 4px solid var(--latao);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.furo {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: var(--papel);
+  border: 1.5px solid var(--linha);
+  box-shadow: inset 0 1px 2px rgb(20 63 47 / 0.25);
+}
+
+.foto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 0.9rem;
+}
+
+.especie {
+  margin: 0 auto 0.15rem;
+  font-size: 0.9rem;
+  color: var(--pedra);
+}
+
+.nome {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 740;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+
+  a {
+    color: var(--mata-escura);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+// O link do nome cobre o cartão inteiro, mantendo um único alvo de clique
+.link-esticado::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.link-esticado:focus-visible {
+  outline: none;
+}
+
+.link-esticado:focus-visible::after {
+  outline: 3px solid var(--latao);
+  outline-offset: 4px;
+}
+
+.codigo {
+  margin: 0.2rem auto 1rem;
+  font-size: 0.85rem;
+  color: var(--pedra);
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding-top: 0.9rem;
+  border-top: 1.5px dashed var(--linha);
+
+  dt {
+    font-size: 0.78rem;
+    color: var(--pedra);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bairro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin: 0.85rem auto 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+
+  mat-icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    color: var(--folha);
+  }
+}
+
+.selos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.95rem 0 0;
+  padding: 0;
+
+  li {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    background: var(--broto);
+    color: var(--mata-escura);
+  }
+}
+
+.situacao {
+  margin: 1rem auto 0;
+  font-weight: 700;
+  color: var(--mata-escura);
+
+  &[data-situacao='perdido'] {
+    color: var(--alerta);
+  }
+}
+
+// Versão grande: usada no destaque da página inicial e na ficha do animal
+:host(.grande) {
+  padding-top: 26px;
+
+  .plaquinha {
+    background: var(--latao-claro);
+    border-color: #e2cc9f;
+    border-radius: 40px 40px 26px 26px;
+    padding: 3rem 1.75rem 1.75rem;
+  }
+
+  .argola {
+    top: -24px;
+    width: 34px;
+    height: 40px;
+    margin-left: -17px;
+    border-width: 5px;
+  }
+
+  .furo {
+    top: 12px;
+    width: 17px;
+    height: 17px;
+    margin-left: -8.5px;
+    background: var(--papel);
+    border-color: #e2cc9f;
+  }
+
+  .nome {
+    font-size: clamp(2.2rem, 4vw, 2.9rem);
+  }
+
+  .codigo {
+    font-size: 1rem;
+    color: var(--mata-escura);
+  }
+
+  .dados {
+    border-top-color: #dcc28e;
+  }
+
+  .dados dd {
+    font-size: 1rem;
+  }
+
+  .selos li {
+    background: var(--papel);
+  }
+}

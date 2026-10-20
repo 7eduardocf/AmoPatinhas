@@ -1,0 +1,192 @@
+.pagina {
+  padding-block: 1.5rem clamp(3rem, 7vw, 5rem);
+}
+
+.voltar {
+  margin-left: -0.75rem;
+  margin-bottom: 1rem;
+}
+
+.ficha {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.coluna-plaquinha app-plaquinha {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+@media (min-width: 960px) {
+  .ficha {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .coluna-plaquinha {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+.coluna-dados {
+  h1 {
+    margin-bottom: 0.4rem;
+  }
+
+  section {
+    margin-top: 2.5rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--linha);
+  }
+}
+
+.situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.selo-situacao {
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: var(--broto);
+  color: var(--mata-escura);
+  font-weight: 700;
+
+  &[data-situacao='perdido'] {
+    background: #fbe4e1;
+    color: var(--alerta);
+  }
+
+  &[data-situacao='em_tratamento'] {
+    background: var(--latao-claro);
+    color: #6b4a10;
+  }
+}
+
+.descricao {
+  font-size: 1.15rem;
+}
+
+.acoes {
+  margin-top: 1.25rem;
+}
+
+.lista-dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+
+  dt {
+    font-size: 0.88rem;
+    color: var(--pedra);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .largo {
+    grid-column: 1 / -1;
+  }
+
+  mat-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--folha);
+  }
+}
+
+.nota {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--pedra);
+}
+
+// Ficha de saúde em ordem de data: uma sequência real, por isso em linha do tempo
+.linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: grid;
+    grid-template-columns: 6.5rem 1.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed var(--linha);
+  }
+
+  time {
+    font-variant-numeric: tabular-nums;
+    color: var(--pedra);
+  }
+
+  mat-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    color: var(--mata);
+  }
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.responsavel {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+
+  > mat-icon {
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    color: var(--mata);
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  strong {
+    font-size: 1.1rem;
+    color: var(--mata-escura);
+  }
+}
+
+.responsavel.tutor > mat-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.contatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0.5rem 0 0;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  mat-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+}

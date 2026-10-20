@@ -1,0 +1,205 @@
+@let vitrineAtual = vitrine();
+@let indicadoresAtuais = indicadores();
+@let instituicoesAtuais = instituicoes();
+
+<section class="heroi" aria-labelledby="titulo-heroi">
+  <div class="conteiner heroi-grade">
+    <div class="heroi-texto">
+      <h1 id="titulo-heroi">Todo animal de Manaus merece nome, registro e um lar.</h1>
+      <p class="lide">
+        O AmoPatinhas reúne a identificação, a saúde e a situação de cães, gatos e outros animais
+        acompanhados por ONGs, clínicas e tutores da cidade.
+      </p>
+
+      <form class="busca" role="search" aria-label="Procurar um animal" (ngSubmit)="buscar()">
+        <mat-form-field appearance="outline" class="campo-busca" subscriptSizing="dynamic">
+          <mat-label>Procurar um animal</mat-label>
+          <input matInput [formControl]="busca" autocomplete="off" />
+          <mat-hint>Nome, bairro, código AP ou número do microchip</mat-hint>
+        </mat-form-field>
+        <button mat-flat-button type="submit" class="botao-buscar">
+          <mat-icon svgIcon="search" aria-hidden="true" />
+          Buscar
+        </button>
+      </form>
+
+      <div class="acoes">
+        <a mat-stroked-button routerLink="/adocao">Ver animais para adoção</a>
+        <a mat-stroked-button routerLink="/denunciar">Registrar denúncia</a>
+      </div>
+    </div>
+
+    <div class="heroi-plaquinha">
+      <span class="cordao" aria-hidden="true"></span>
+      @if (vitrineAtual.status === 'pronto' && vitrineAtual.dados.itens.length > 0) {
+        <app-plaquinha
+          class="balanco"
+          [animal]="vitrineAtual.dados.itens[0]"
+          tamanho="grande"
+          [mostrarSituacao]="true"
+        />
+      } @else {
+        <div class="plaquinha-vazia" aria-hidden="true"></div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="faixa-indicadores" aria-labelledby="titulo-indicadores">
+  <div class="conteiner">
+    <h2 id="titulo-indicadores" class="apenas-leitor-de-tela">O AmoPatinhas em números</h2>
+    @if (indicadoresAtuais.status === 'carregando') {
+      <app-estado-carregando texto="Calculando indicadores" />
+    } @else if (indicadoresAtuais.status === 'erro') {
+      <p class="indicadores-erro">Os indicadores não puderam ser carregados agora.</p>
+    } @else {
+      @let numeros = indicadoresAtuais.dados.indicadores;
+      <dl class="indicadores">
+        <div>
+          <dt>animais cadastrados</dt>
+          <dd>{{ numeros.animaisCadastrados | number }}</dd>
+        </div>
+        <div>
+          <dt>disponíveis para adoção</dt>
+          <dd>{{ numeros.disponiveisAdocao | number }}</dd>
+        </div>
+        <div>
+          <dt>adoções registradas</dt>
+          <dd>{{ numeros.adotados | number }}</dd>
+        </div>
+        <div>
+          <dt>castrados</dt>
+          <dd>{{ numeros.castrados | number }}</dd>
+        </div>
+        <div>
+          <dt>vacinados</dt>
+          <dd>{{ numeros.vacinados | number }}</dd>
+        </div>
+        <div>
+          <dt>ONGs e clínicas</dt>
+          <dd>{{ numeros.ongs + numeros.clinicas | number }}</dd>
+        </div>
+      </dl>
+      @if (indicadoresAtuais.dados.dadosDemonstrativos) {
+        <app-aviso-demonstrativo
+          texto="Os números são calculados sobre os dados de teste do sistema e não representam a realidade de Manaus."
+        />
+      }
+    }
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="titulo-vitrine">
+  <div class="conteiner">
+    <div class="cabecalho-secao">
+      <h2 id="titulo-vitrine">Esperando um lar</h2>
+      <a routerLink="/adocao">Ver todos os animais para adoção</a>
+    </div>
+
+    @if (vitrineAtual.status === 'carregando') {
+      <app-estado-carregando texto="Carregando animais" />
+    } @else if (vitrineAtual.status === 'erro') {
+      <app-estado-mensagem
+        tom="erro"
+        icone="cloud-off"
+        titulo="Não foi possível carregar os animais"
+        [texto]="vitrineAtual.erro.mensagem"
+      >
+        <button mat-stroked-button type="button" (click)="recarregarVitrine()">
+          <mat-icon svgIcon="refresh" aria-hidden="true" />
+          Tentar novamente
+        </button>
+      </app-estado-mensagem>
+    } @else {
+      @let itens = vitrineAtual.dados.itens;
+      @if (itens.length > 1) {
+        <ul class="grade-plaquinhas">
+          @for (animal of itens.slice(1); track animal.codigo) {
+            <li><app-plaquinha [animal]="animal" /></li>
+          }
+        </ul>
+      } @else if (itens.length === 0) {
+        <app-estado-mensagem
+          icone="pets"
+          titulo="Nenhum animal disponível no momento"
+          texto="Quando uma ONG cadastrar um animal para adoção, ele aparece aqui."
+        />
+      }
+    }
+  </div>
+</section>
+
+<section class="secao faixa-clara" aria-labelledby="titulo-como-funciona">
+  <div class="conteiner">
+    <h2 id="titulo-como-funciona">Como funciona</h2>
+    <ol class="passos">
+      <li>
+        <h3>Cadastro</h3>
+        <p>
+          A ONG ou a clínica registra o animal e o sistema gera um código único, como AP-2026-0001,
+          que acompanha o animal para sempre.
+        </p>
+      </li>
+      <li>
+        <h3>Ficha de saúde</h3>
+        <p>
+          Vacinas, castração e tratamentos entram na ficha em ordem de data, e quem cuida do animal
+          consulta o histórico completo.
+        </p>
+      </li>
+      <li>
+        <h3>Adoção</h3>
+        <p>
+          Quem quer adotar vê a ficha do animal e envia o pedido para a ONG responsável, que analisa
+          e acompanha cada etapa.
+        </p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="secao" aria-labelledby="titulo-instituicoes">
+  <div class="conteiner">
+    <div class="cabecalho-secao">
+      <h2 id="titulo-instituicoes">Quem cuida dos animais</h2>
+      <a routerLink="/instituicoes">Ver todas as ONGs e clínicas</a>
+    </div>
+
+    @if (instituicoesAtuais.status === 'carregando') {
+      <app-estado-carregando texto="Carregando instituições" />
+    } @else if (instituicoesAtuais.status === 'erro') {
+      <p class="texto-apoio">A lista de instituições não pôde ser carregada agora.</p>
+    } @else {
+      <ul class="instituicoes">
+        @for (instituicao of instituicoesAtuais.dados.itens.slice(0, 6); track instituicao.id) {
+          <li>
+            <span class="tipo">{{ instituicao.tipo | rotulo: 'instituicao' }}</span>
+            <strong class="nome-instituicao">{{ instituicao.nome }}</strong>
+            <span class="bairro">
+              <mat-icon svgIcon="location-on" aria-hidden="true" />
+              {{ instituicao.bairro ?? 'Bairro não informado' }}
+            </span>
+            <span class="servicos">{{ instituicao.servicos.join(', ') }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>
+
+<section class="faixa-denuncia" aria-labelledby="titulo-denuncia">
+  <div class="conteiner denuncia-grade">
+    <div>
+      <h2 id="titulo-denuncia">Viu maus-tratos ou abandono?</h2>
+      <p>
+        Registre uma denúncia pelo AmoPatinhas. Ela recebe um número de protocolo, é analisada pela
+        equipe responsável e não fica visível ao público.
+      </p>
+      <p class="emergencia">Se o animal estiver em perigo agora, ligue 190.</p>
+    </div>
+    <a mat-flat-button routerLink="/denunciar" class="botao-denuncia">
+      <mat-icon svgIcon="report" aria-hidden="true" />
+      Registrar denúncia
+    </a>
+  </div>
+</section>

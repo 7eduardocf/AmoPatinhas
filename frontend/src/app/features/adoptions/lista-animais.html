@@ -1,0 +1,135 @@
+@let estadoAtual = estado();
+
+<div class="conteiner pagina">
+  <header class="topo">
+    @if (modo() === 'adocao') {
+      <h1>Animais para adoção</h1>
+      <p class="lide">
+        Todos estes animais estão sob cuidado de ONGs de Manaus e esperam por uma família.
+      </p>
+    } @else {
+      <h1>Buscar animal</h1>
+      <p class="lide">
+        Procure por nome, bairro ou código AP. Para encontrar um animal pelo microchip, digite o
+        número completo.
+      </p>
+    }
+  </header>
+
+  <form class="filtros" [formGroup]="filtros" role="search" aria-label="Filtrar animais" (ngSubmit)="atualizarUrl()">
+    <mat-form-field appearance="outline" class="campo campo-busca" subscriptSizing="dynamic">
+      <mat-label>{{ modo() === 'adocao' ? 'Nome ou bairro' : 'Nome, bairro, código ou microchip' }}</mat-label>
+      <input matInput formControlName="busca" autocomplete="off" />
+      <mat-icon matSuffix svgIcon="search" aria-hidden="true" />
+    </mat-form-field>
+
+    @if (modo() === 'busca') {
+      <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+        <mat-label>Situação</mat-label>
+        <mat-select formControlName="situacao">
+          <mat-option value="">Todas</mat-option>
+          @for (situacao of opcoes.situacoes; track situacao) {
+            <mat-option [value]="situacao">{{ situacao | rotulo: 'situacao' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+      <mat-label>Espécie</mat-label>
+      <mat-select formControlName="especie">
+        <mat-option value="">Todas</mat-option>
+        @for (especie of opcoes.especies; track especie) {
+          <mat-option [value]="especie">{{ especie | rotulo: 'especie' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+      <mat-label>Porte</mat-label>
+      <mat-select formControlName="porte">
+        <mat-option value="">Todos</mat-option>
+        @for (porte of opcoes.portes; track porte) {
+          <mat-option [value]="porte">{{ porte | rotulo: 'porte' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="campo" subscriptSizing="dynamic">
+      <mat-label>Sexo</mat-label>
+      <mat-select formControlName="sexo">
+        <mat-option value="">Todos</mat-option>
+        @for (sexo of opcoes.sexos; track sexo) {
+          <mat-option [value]="sexo">{{ sexo | rotulo: 'sexo' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (temFiltros()) {
+      <button mat-button type="button" class="limpar" (click)="limparFiltros()">
+        <mat-icon svgIcon="close" aria-hidden="true" />
+        Limpar filtros
+      </button>
+    }
+  </form>
+
+  <section class="resultados" aria-labelledby="titulo-resultados">
+    <h2 id="titulo-resultados" class="apenas-leitor-de-tela">Resultados</h2>
+    <p class="contagem" aria-live="polite">{{ mensagemResultado() }}</p>
+
+    @if (estadoAtual.status === 'carregando') {
+      <app-estado-carregando texto="Procurando animais" />
+    } @else if (estadoAtual.status === 'erro') {
+      <app-estado-mensagem
+        tom="erro"
+        icone="cloud-off"
+        titulo="Não foi possível carregar os animais"
+        [texto]="estadoAtual.erro.mensagem"
+      >
+        <button mat-stroked-button type="button" (click)="recarregar()">
+          <mat-icon svgIcon="refresh" aria-hidden="true" />
+          Tentar novamente
+        </button>
+      </app-estado-mensagem>
+    } @else {
+      @let resposta = estadoAtual.dados;
+      @if (resposta.dadosDemonstrativos) {
+        <app-aviso-demonstrativo />
+      }
+
+      @if (resposta.itens.length) {
+        <ul class="grade-plaquinhas">
+          @for (animal of resposta.itens; track animal.codigo) {
+            <li><app-plaquinha [animal]="animal" [mostrarSituacao]="modo() === 'busca'" /></li>
+          }
+        </ul>
+
+        @if (resposta.paginacao.total > tamanhosPagina[0]) {
+          <mat-paginator
+            class="paginador"
+            [length]="resposta.paginacao.total"
+            [pageIndex]="resposta.paginacao.pagina - 1"
+            [pageSize]="resposta.paginacao.porPagina"
+            [pageSizeOptions]="tamanhosPagina"
+            (page)="mudarPagina($event)"
+            aria-label="Páginas de resultados"
+          />
+        }
+      } @else {
+        <app-estado-mensagem
+          icone="search-off"
+          titulo="Nenhum animal com esses filtros"
+          [texto]="
+            consulta().microchip
+              ? 'Nenhum animal tem esse microchip cadastrado. Confira se o número está completo.'
+              : 'Tente outra espécie ou outro porte, ou apague o texto da busca.'
+          "
+        >
+          @if (temFiltros()) {
+            <button mat-stroked-button type="button" (click)="limparFiltros()">Limpar filtros</button>
+          }
+        </app-estado-mensagem>
+      }
+    }
+  </section>
+</div>

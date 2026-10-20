@@ -1,0 +1,57 @@
+.pagina {
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 7vw, 5rem);
+}
+
+.lide {
+  font-size: 1.15rem;
+  color: var(--pedra);
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.campo-busca {
+  grid-column: 1 / -1;
+}
+
+.limpar {
+  justify-self: start;
+}
+
+@media (min-width: 960px) {
+  .filtros {
+    grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr));
+  }
+
+  .campo-busca {
+    grid-column: auto;
+  }
+
+  .limpar {
+    grid-column: 1 / -1;
+  }
+}
+
+.resultados {
+  margin-top: 1.5rem;
+}
+
+.contagem {
+  margin: 0;
+  font-weight: 700;
+  color: var(--mata-escura);
+  min-height: 1.6em;
+}
+
+.paginador {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--linha);
+}

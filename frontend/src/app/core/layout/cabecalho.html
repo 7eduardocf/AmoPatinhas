@@ -1,0 +1,40 @@
+<header class="cabecalho">
+  <div class="conteiner barra">
+    <a routerLink="/" class="link-marca" aria-label="AmoPatinhas, página inicial" (click)="fecharMenu()">
+      <app-marca />
+    </a>
+
+    <button
+      mat-icon-button
+      type="button"
+      class="botao-menu"
+      aria-controls="menu-principal"
+      [attr.aria-expanded]="menuAberto()"
+      [attr.aria-label]="menuAberto() ? 'Fechar menu' : 'Abrir menu'"
+      (click)="alternarMenu()"
+    >
+      <mat-icon [svgIcon]="menuAberto() ? 'close' : 'menu'" aria-hidden="true" />
+    </button>
+
+    <nav id="menu-principal" class="navegacao" [class.aberta]="menuAberto()" aria-label="Principal">
+      <ul>
+        @for (link of links; track link.rota) {
+          <li>
+            <a
+              [routerLink]="link.rota"
+              routerLinkActive="ativo"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: link.exato }"
+              (click)="fecharMenu()"
+              >{{ link.texto }}</a
+            >
+          </li>
+        }
+      </ul>
+      <a mat-stroked-button routerLink="/entrar" class="entrar" (click)="fecharMenu()">
+        <mat-icon svgIcon="login" aria-hidden="true" />
+        Entrar
+      </a>
+    </nav>
+  </div>
+</header>
