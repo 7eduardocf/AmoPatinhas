@@ -1,67 +1,69 @@
 # AmoPatinhas
 
-Sistema web para identificação, saúde e adoção responsável de animais em Manaus.
-Trabalho de Conclusão de Curso de Sistemas de Informação, Centro Universitário Fametro.
+Sistema web para ajudar no controle e na adoção de animais em Manaus. Cada animal ganha um código
+(tipo AP-2026-0001) e uma ficha com os dados de saúde, e fica fácil de achar por ONGs, clínicas e
+por quem quer adotar.
 
-```
-amopatinhas/
-├── backend/    API REST em Node.js + Express, banco MySQL
-└── frontend/   Interface em Angular + Angular Material
-```
+É o nosso TCC do curso de Sistemas de Informação da Fametro.
 
-## Tecnologias e versões
+## Equipe
 
-| Camada | Tecnologia | Versão |
-| --- | --- | --- |
-| Front-end | Angular (componentes standalone, signals) | 22.2 |
-| Front-end | Angular Material | 22.2 |
-| Front-end | TypeScript | 6.0 |
-| Front-end | Vitest (testes) | 5.0 |
-| Back-end | Node.js | 24 LTS (mínimo 22.22.3) |
-| Back-end | Express | 5.2 |
-| Back-end | Knex (migrations e consultas) + mysql2 | 3.3 / 3.24 |
-| Back-end | Zod (validação), Helmet (cabeçalhos de segurança) | 4.6 / 8.3 |
-| Back-end | Jest + Supertest (testes) | 30.5 / 7.3 |
-| Banco | MySQL | 8.0 |
+- Kézia Beatriz Moraes de Souza
+- Yan Rodrigo Pereira Lopes
+- Orientadora: Prof.ª Luana Magalhães Leal
 
-## Pré-requisitos
+## Como o projeto está organizado
 
-- **Node.js 24 LTS** (24.15 ou mais recente). O Angular 22 não instala com versões mais antigas;
-  confira com `node -v`.
-- **MySQL 8.0** em execução.
-- Git.
+O repositório tem duas pastas:
 
-## Como rodar
+- `backend/`: a API, feita em Node.js com Express e banco MySQL
+- `frontend/`: o site, feito em Angular com Angular Material
 
-### 1. Banco de dados
+## O que precisa ter instalado
 
-Abra `backend/src/db/criar-banco.sql`, troque a senha `troque_esta_senha` e rode como administrador do MySQL:
+- Node.js 24 (24.15 ou mais novo)
+- MySQL 8
+- Git
+
+Atenção com a versão do Node: o Angular 22 não instala em versão antiga. Se o `npm install` do
+front der erro, confere primeiro com `node -v`.
+
+## Rodando na sua máquina
+
+### 1. Banco
+
+O script que cria o banco e o usuário já está em `backend/src/db/criar-banco.sql`. Antes de rodar,
+troca a senha `troque_esta_senha` por uma sua:
 
 ```bash
 mysql -u root -p < backend/src/db/criar-banco.sql
 ```
 
-O script cria o banco `amopatinhas` e o usuário `amopatinhas`.
-
-### 2. Back-end (porta 3000)
+### 2. API
 
 ```bash
 cd backend
 npm install
-cp .env.example .env        # no Windows: copy .env.example .env
+cp .env.example .env
 ```
 
-Edite o `.env` e coloque em `DB_PASSWORD` a mesma senha usada no script. Depois:
+No Windows, o último comando é `copy .env.example .env`.
+
+Abre o `.env`, coloca no `DB_PASSWORD` a mesma senha que você usou no script e roda:
 
 ```bash
-npm run db:migrate          # cria as 7 tabelas
-npm run db:seed             # insere os dados demonstrativos (apaga os dados existentes!)
-npm run dev                 # inicia a API e reinicia a cada alteração
+npm run db:migrate
+npm run db:seed
+npm run dev
 ```
 
-Teste em <http://localhost:3000/api/saude>. A resposta esperada é `{"api":"ok","banco":"ok"}`.
+O `db:migrate` cria as tabelas e o `db:seed` coloca os dados de teste. Cuidado: o seed apaga o que
+tiver nas tabelas antes de inserir.
 
-### 3. Front-end (porta 4200)
+Para ver se deu certo, abre http://localhost:3000/api/saude. Tem que aparecer
+`{"api":"ok","banco":"ok"}`.
+
+### 3. Site
 
 Em outro terminal:
 
@@ -71,94 +73,92 @@ npm install
 npm start
 ```
 
-Abra <http://localhost:4200>. O `ng serve` encaminha as chamadas `/api` para a porta 3000
-(arquivo `proxy.conf.json`), então não é preciso configurar CORS no desenvolvimento.
+O site abre em http://localhost:4200. As chamadas para `/api` vão direto para a API na porta 3000
+(isso está configurado no `proxy.conf.json`).
 
-**Sem back-end:** `npm run start:demo` roda o front-end com dados fictícios em memória.
-Serve para apresentar as telas quando a API ou o MySQL não estão disponíveis.
+Se você só quiser mostrar as telas, sem subir banco nem API, roda `npm run start:demo`. Nesse modo o
+site usa uns dados fictícios que ficam no próprio front.
 
 ## Testes
 
-```bash
-cd backend
-npm test                    # testes unitários (sem banco)
-npm run test:integracao     # testes da API com o MySQL (rode db:migrate e db:seed antes)
+No backend:
 
-cd frontend
-npm test                    # testes com Vitest
+```bash
+npm test                  # testes unitários, não precisa de banco
+npm run test:integracao   # testa a API de verdade, precisa do banco com migrate e seed
 ```
 
-## Rotas da API
+No frontend é só `npm test`.
 
-| Método | Rota | O que faz |
-| --- | --- | --- |
-| GET | `/api/saude` | Confirma que a API e o banco estão respondendo |
-| GET | `/api/indicadores` | Totais de animais cadastrados, disponíveis, adotados, castrados, vacinados, ONGs e clínicas |
-| GET | `/api/animais` | Lista com filtros `situacao`, `especie`, `porte`, `sexo`, `busca`, `microchip`, `pagina`, `porPagina` |
-| GET | `/api/animais/:codigo` | Ficha completa, ex.: `/api/animais/AP-2026-0001` |
-| GET | `/api/instituicoes` | ONGs e clínicas, com filtro opcional `tipo=ong` ou `tipo=clinica` |
+## Rotas da API (até agora)
 
-Erros sempre chegam em JSON no formato `{ "erro": "mensagem" }`, com status 400 (dados inválidos),
-404 (não encontrado) ou 503 (banco indisponível).
+- `GET /api/saude`: diz se a API e o banco estão no ar
+- `GET /api/indicadores`: os números da página inicial (cadastrados, disponíveis, adotados,
+  castrados, vacinados, ONGs e clínicas)
+- `GET /api/animais`: lista os animais. Aceita os filtros `situacao`, `especie`, `porte`, `sexo`,
+  `busca`, `microchip`, `pagina` e `porPagina`
+- `GET /api/animais/AP-2026-0001`: ficha de um animal pelo código
+- `GET /api/instituicoes`: ONGs e clínicas (dá para filtrar com `?tipo=ong` ou `?tipo=clinica`)
 
-## Variáveis de ambiente (backend/.env)
+Quando dá erro, a API responde em JSON, por exemplo:
+`{ "erro": "Nenhum animal encontrado com o código AP-2026-9999." }`
 
-| Variável | Exemplo | Uso |
-| --- | --- | --- |
-| `PORT` | `3000` | Porta da API |
-| `CORS_ORIGIN` | `http://localhost:4200` | Origens autorizadas a chamar a API (separadas por vírgula) |
-| `DB_HOST`, `DB_PORT` | `localhost`, `3306` | Endereço do MySQL |
-| `DB_USER`, `DB_PASSWORD`, `DB_NAME` | `amopatinhas` | Acesso ao banco |
-| `DADOS_DEMONSTRATIVOS` | `true` | Faz o front-end exibir o aviso de dados fictícios |
+## Variáveis do .env
 
-O arquivo `.env` contém senha e não deve ir para o Git (já está no `.gitignore`).
+- `PORT`: porta da API (padrão 3000)
+- `CORS_ORIGIN`: endereço do front que pode chamar a API
+- `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`: dados de acesso ao MySQL
+- `DADOS_DEMONSTRATIVOS`: deixa `true` enquanto o banco só tiver os dados de teste. Assim o site
+  mostra o aviso de que os dados são fictícios
 
-## O que já funciona
+O `.env` tem senha, então não vai para o Git (ele já está no `.gitignore`).
 
-- **Página inicial:** busca, animal em destaque, indicadores calculados no banco, vitrine de adoção,
-  como funciona, ONGs e clínicas, chamada para denúncia.
-- **Adoção e busca:** filtros (espécie, porte, sexo, situação, nome, bairro, código AP, microchip
-  completo) gravados na URL, paginação, estados de carregamento, vazio e erro.
-- **Ficha do animal:** características, identificação, histórico de saúde em ordem de data e responsável.
-- **ONGs e clínicas:** lista com filtro por tipo e contatos.
-- **Banco completo:** usuários, instituições, animais, vínculos de responsável (com histórico),
-  registros de saúde, solicitações de adoção e denúncias.
-- **Regras de status** da adoção e da denúncia, com testes (`backend/src/domain/transicoes.js`).
+## O que já está pronto
 
-## Pendente (conforme o cronograma)
+- Página inicial com busca, indicadores, animais para adoção e as ONGs e clínicas
+- Lista de adoção e busca geral, com filtros e paginação
+- Ficha do animal com características, histórico de saúde e quem é o responsável
+- Página de ONGs e clínicas
+- Banco com as tabelas principais: usuários, instituições, animais, responsáveis, saúde, adoções e
+  denúncias
+- Regras de mudança de status da adoção e da denúncia. Já estão testadas, só falta ligar nas telas
 
-| Funcionalidade | Semana |
-| --- | --- |
-| Login, cadastro de conta, perfis e permissões (bcrypt + JWT) | 09 (19/10 a 25/10) |
-| Cadastro e edição de animais, upload de fotos, registros de saúde | 10 (26/10 a 01/11) |
-| Solicitação de adoção, perdidos e encontrados, resgates | 11 (02/11 a 08/11) |
-| Denúncias com protocolo e acesso restrito, LGPD | 12 (09/11 a 15/11) |
-| Dashboard administrativo e relatórios por região, mapa | 13 (16/11 a 22/11) |
-| Testes com usuários e escala SUS | 14 (23/11 a 29/11) |
+## O que falta (pelo cronograma)
 
-As telas dessas funcionalidades já existem como páginas "em desenvolvimento", com a previsão
-do cronograma, para que nenhum botão fique sem ação.
+- Semana 09 (19/10 a 25/10): login, cadastro e permissões por perfil
+- Semana 10 (26/10 a 01/11): cadastro e edição de animais, fotos e registros de saúde
+- Semana 11 (02/11 a 08/11): pedido de adoção, perdidos e encontrados, resgates
+- Semana 12 (09/11 a 15/11): denúncias e LGPD
+- Semana 13 (16/11 a 22/11): painel administrativo, relatórios e mapa
+- Semana 14 (23/11 a 29/11): testes com usuários e questionário SUS
 
-## Decisões de arquitetura (para o artigo e a banca)
+Por enquanto, os botões dessas partes levam para uma página avisando que ainda está em
+desenvolvimento e quando deve ficar pronto.
 
-- **Camadas no back-end:** rotas → controladores → serviços → repositórios → banco, a mesma
-  sequência do diagrama de sequência. As regras de negócio ficam nos serviços e em `domain/`.
-- **Contratos de dados no front-end:** as telas dependem de classes abstratas (`data/contratos.ts`).
-  O `app.config.ts` escolhe entre a implementação HTTP e a simulada, sem mudar os componentes.
-- **Privacidade (LGPD):** a API nunca envia o número completo do microchip (só os 4 últimos dígitos)
-  e não envia dados pessoais de tutores. A busca por microchip exige o número completo.
-- **Dados demonstrativos honestos:** o seed usa nomes com "Exemplo", e-mails `example.org` e microchips
-  da faixa 999 (reservada a testes pela ISO 11784). A interface avisa quando os dados são fictícios.
-- **Acessibilidade (WCAG):** fonte Atkinson Hyperlegible, criada para leitores com baixa visão;
-  contraste verificado; foco visível; link "Pular para o conteúdo"; rótulos em todos os campos;
-  resultados anunciados para leitores de tela; animação respeita "reduzir movimento".
-- **Desempenho:** páginas carregadas sob demanda (lazy loading); fontes e ícones SVG instalados
-  no projeto, sem depender de serviços externos.
+## Algumas decisões do projeto
 
-## Controle de versão
+- O backend segue as mesmas camadas do nosso diagrama de sequência: rota, controlador, serviço,
+  repositório e banco.
+- Por causa da LGPD, o número completo do microchip não sai da API (só os 4 últimos dígitos), e os
+  dados pessoais do tutor também não aparecem no site.
+- Os dados de teste são todos inventados. As instituições têm "Exemplo" no nome, os e-mails são
+  @example.org e os microchips começam com 999, que é a faixa reservada para teste.
+- Usamos a fonte Atkinson Hyperlegible porque ela foi feita para facilitar a leitura de quem tem
+  baixa visão. O site também tem foco visível no teclado, link de "pular para o conteúdo" e rótulo
+  em todos os campos.
+- As fontes e os ícones ficam dentro do projeto, sem depender de serviço externo.
+
+## Versões que estamos usando
+
+Angular 22.2, Angular Material 22.2, TypeScript 6.0, Node.js 24, Express 5.2, Knex 3.3,
+MySQL 8.0, Zod 4.6, Jest 30 e Vitest 5.
+
+## Git
+
+Se o repositório ainda não foi iniciado:
 
 ```bash
 git init
 git add .
-git commit -m "Estrutura inicial do AmoPatinhas: API, banco e telas públicas"
+git commit -m "primeira versão: api, banco e telas públicas"
 ```
