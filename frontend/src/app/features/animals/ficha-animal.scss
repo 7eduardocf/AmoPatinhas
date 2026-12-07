@@ -76,7 +76,43 @@
 }
 
 .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1.25rem;
+}
+
+.form-saude {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: #fbfdfc;
+
+  h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+  }
+}
+
+.campos-saude {
+  display: grid;
+  gap: 0 1rem;
+}
+
+@media (min-width: 720px) {
+  .campos-saude {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .descricao-saude {
+    grid-column: 1 / -1;
+  }
+}
+
+.erro-saude {
+  color: var(--alerta);
+  font-weight: 700;
 }
 
 .lista-dados {

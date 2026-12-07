@@ -23,6 +23,17 @@ export const ROTULOS = {
     procedimento: 'Procedimento',
   },
   instituicao: { ong: 'ONG', clinica: 'Clínica veterinária' },
+  perfil: { tutor: 'Tutor ou adotante', ong: 'ONG', clinica: 'Clínica veterinária', admin: 'Administração' },
+  adocao: { pendente: 'Pendente', em_analise: 'Em análise', aprovada: 'Aprovada', recusada: 'Recusada' },
+  denuncia: { registrada: 'Registrada', em_analise: 'Em análise', encaminhada: 'Encaminhada', encerrada: 'Encerrada' },
+  categoria: {
+    maus_tratos: 'Maus-tratos',
+    abandono: 'Abandono',
+    situacao_risco: 'Animal em situação de risco',
+    criacao_ilegal: 'Criação ilegal',
+    trafico: 'Tráfico de animais',
+    outros: 'Outros',
+  },
 } as const;
 
 export type GrupoRotulo = keyof typeof ROTULOS;

@@ -13,6 +13,9 @@ export interface Instituicao {
   site: string | null;
   horario: string | null;
   animaisSobCuidado: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  aprovada?: boolean;
 }
 
 export interface RespostaInstituicoes {

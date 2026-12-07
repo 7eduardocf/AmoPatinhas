@@ -1,0 +1,63 @@
+@let estado = animal();
+
+<div class="conteiner pagina">
+  @if (estado.status === 'carregando') {
+    <app-estado-carregando texto="Carregando o animal" />
+  } @else if (estado.status === 'erro') {
+    <p class="aviso-erro">{{ estado.erro.mensagem }}</p>
+  } @else {
+    @let a = estado.dados.animal;
+    <div class="grade">
+      <app-plaquinha [animal]="a" tamanho="grande" [comLink]="false" [mostrarSituacao]="true" />
+      <div>
+        @if (enviado()) {
+          <h1>Pedido enviado</h1>
+          <p class="lide">
+            A ONG responsável por {{ a.nome ?? 'este animal' }} vai analisar o seu pedido e entrar em contato
+            pelo e-mail ou telefone da sua conta.
+          </p>
+          <div class="acoes">
+            <a mat-flat-button routerLink="/painel/adocoes">Acompanhar meus pedidos</a>
+            <a mat-stroked-button routerLink="/adocao">Ver outros animais</a>
+          </div>
+        } @else if (a.situacao !== 'disponivel') {
+          <h1>{{ a.nome ?? 'Este animal' }} não está disponível para adoção</h1>
+          <a mat-stroked-button routerLink="/adocao">Ver animais disponíveis</a>
+        } @else if (!sessao.temPerfil('tutor')) {
+          <h1>Quero adotar {{ a.nome ?? 'este animal' }}</h1>
+          <p class="aviso-erro">
+            Pedidos de adoção são feitos com uma conta de pessoa física. Contas de ONG, clínica e da
+            administração não podem adotar.
+          </p>
+        } @else {
+          <h1>Quero adotar {{ a.nome ?? 'este animal' }}</h1>
+          <p class="lide">
+            Conte um pouco sobre você: onde mora, se tem outros animais, a sua rotina. Isso ajuda a ONG a
+            entender se a adoção combina com o {{ a.nome ?? 'animal' }}.
+          </p>
+          <form (submit)="$event.preventDefault(); enviar()" novalidate>
+            <mat-form-field appearance="outline" class="campo">
+              <mat-label>Mensagem para a ONG</mat-label>
+              <textarea matInput [formControl]="mensagem" rows="6"></textarea>
+              <mat-hint>Pelo menos 10 caracteres.</mat-hint>
+              <mat-error>Escreva pelo menos 10 caracteres.</mat-error>
+            </mat-form-field>
+            <p class="nota">
+              Ao enviar, o seu nome, e-mail e telefone ficam visíveis para a ONG responsável, para que ela
+              possa falar com você.
+            </p>
+            @if (erro()) {
+              <p class="aviso-erro" role="alert">{{ erro() }}</p>
+            }
+            <div class="acoes">
+              <button mat-flat-button type="submit" [disabled]="enviando()">
+                {{ enviando() ? 'Enviando…' : 'Enviar pedido de adoção' }}
+              </button>
+              <a mat-stroked-button [routerLink]="['/animais', a.codigo]">Voltar para a ficha</a>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  }
+</div>

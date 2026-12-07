@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
+import { exigirLogin, exigirPerfil, somenteVisitante } from './core/sessao/guardas';
 
 /**
  * Rotas com carregamento sob demanda (lazy loading): o código de cada página
- * só é baixado quando o usuário a visita.
- * As rotas que apontam para "pending" ainda não foram implementadas e mostram
- * a previsão do cronograma do projeto.
+ * só é baixado quando o usuário a visita. As guardas melhoram a navegação,
+ * mas quem garante as permissões é sempre a API.
  */
 export const routes: Routes = [
   {
@@ -30,60 +30,122 @@ export const routes: Routes = [
     loadComponent: () => import('./features/animals/ficha-animal').then((m) => m.FichaAnimal),
   },
   {
+    path: 'avisar-encontrado/:codigo',
+    title: 'Avisar que encontrei | AmoPatinhas',
+    loadComponent: () => import('./features/animals/avisar-encontrado').then((m) => m.AvisarEncontrado),
+  },
+  {
+    path: 'solicitar-adocao/:codigo',
+    title: 'Pedido de adoção | AmoPatinhas',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./features/adoptions/solicitar-adocao').then((m) => m.SolicitarAdocao),
+  },
+  {
     path: 'instituicoes',
     title: 'ONGs e clínicas | AmoPatinhas',
     loadComponent: () =>
       import('./features/organizations/lista-instituicoes').then((m) => m.ListaInstituicoes),
   },
   {
+    path: 'denunciar',
+    title: 'Registrar denúncia | AmoPatinhas',
+    loadComponent: () => import('./features/denuncia/denunciar').then((m) => m.Denunciar),
+  },
+  {
+    path: 'denuncia/acompanhar',
+    title: 'Acompanhar denúncia | AmoPatinhas',
+    loadComponent: () => import('./features/denuncia/acompanhar-denuncia').then((m) => m.AcompanharDenuncia),
+  },
+  {
     path: 'entrar',
     title: 'Entrar | AmoPatinhas',
-    data: {
-      titulo: 'Entrar na sua conta',
-      descricao: 'Login com e-mail e senha, recuperação de senha e acesso conforme o perfil (tutor, ONG, clínica ou administrador).',
-      previsao: 'semana 09 (19/10 a 25/10)',
-    },
-    loadComponent: () => import('./features/pending/em-desenvolvimento').then((m) => m.EmDesenvolvimento),
+    canActivate: [somenteVisitante],
+    loadComponent: () => import('./features/auth/entrar').then((m) => m.Entrar),
   },
   {
     path: 'cadastrar',
     title: 'Criar conta | AmoPatinhas',
-    data: {
-      titulo: 'Criar conta',
-      descricao: 'Cadastro de tutores, adotantes, ONGs e clínicas, com validação de CPF e e-mail.',
-      previsao: 'semana 09 (19/10 a 25/10)',
-    },
-    loadComponent: () => import('./features/pending/em-desenvolvimento').then((m) => m.EmDesenvolvimento),
+    canActivate: [somenteVisitante],
+    loadComponent: () => import('./features/auth/cadastrar').then((m) => m.Cadastrar),
   },
   {
-    path: 'solicitar-adocao/:codigo',
-    title: 'Solicitar adoção | AmoPatinhas',
-    data: {
-      titulo: 'Solicitar adoção',
-      descricao: 'Formulário de interesse, análise pela ONG responsável e acompanhamento do pedido (pendente, em análise, aprovado ou recusado).',
-      previsao: 'semana 11 (02/11 a 08/11)',
-    },
-    loadComponent: () => import('./features/pending/em-desenvolvimento').then((m) => m.EmDesenvolvimento),
+    path: 'privacidade',
+    title: 'Termos de uso e privacidade | AmoPatinhas',
+    loadComponent: () => import('./features/legal/privacidade').then((m) => m.Privacidade),
   },
   {
-    path: 'avisar-encontrado/:codigo',
-    title: 'Avisar que encontrei | AmoPatinhas',
-    data: {
-      titulo: 'Avisar que encontrei este animal',
-      descricao: 'Registro de onde e quando o animal foi visto, com aviso ao responsável sem expor os dados pessoais de ninguém.',
-      previsao: 'semana 11 (02/11 a 08/11)',
-    },
-    loadComponent: () => import('./features/pending/em-desenvolvimento').then((m) => m.EmDesenvolvimento),
-  },
-  {
-    path: 'denunciar',
-    title: 'Registrar denúncia | AmoPatinhas',
-    data: {
-      titulo: 'Registrar denúncia',
-      descricao: 'Formulário de denúncia de maus-tratos ou abandono, com número de protocolo, anexos e acompanhamento do status. As denúncias não ficam visíveis ao público.',
-      previsao: 'semana 12 (09/11 a 15/11)',
-    },
-    loadComponent: () => import('./features/pending/em-desenvolvimento').then((m) => m.EmDesenvolvimento),
+    path: 'painel',
+    canActivate: [exigirLogin],
+    loadComponent: () => import('./features/painel/painel-layout').then((m) => m.PainelLayout),
+    children: [
+      {
+        path: '',
+        title: 'Painel | AmoPatinhas',
+        loadComponent: () => import('./features/painel/painel-inicio').then((m) => m.PainelInicio),
+      },
+      {
+        path: 'animais',
+        title: 'Animais | AmoPatinhas',
+        canActivate: [exigirPerfil('tutor', 'ong', 'admin')],
+        loadComponent: () => import('./features/painel/painel-animais').then((m) => m.PainelAnimais),
+      },
+      {
+        path: 'animais/novo',
+        title: 'Cadastrar animal | AmoPatinhas',
+        canActivate: [exigirPerfil('tutor', 'ong', 'admin')],
+        loadComponent: () => import('./features/painel/form-animal').then((m) => m.FormAnimal),
+      },
+      {
+        path: 'animais/:codigo/editar',
+        title: 'Editar animal | AmoPatinhas',
+        canActivate: [exigirPerfil('tutor', 'ong', 'admin')],
+        loadComponent: () => import('./features/painel/form-animal').then((m) => m.FormAnimal),
+      },
+      {
+        path: 'adocoes',
+        title: 'Adoções | AmoPatinhas',
+        canActivate: [exigirPerfil('tutor', 'ong', 'admin')],
+        loadComponent: () => import('./features/painel/painel-adocoes').then((m) => m.PainelAdocoes),
+      },
+      {
+        path: 'avisos',
+        title: 'Avisos | AmoPatinhas',
+        canActivate: [exigirPerfil('tutor', 'ong', 'admin')],
+        loadComponent: () => import('./features/painel/painel-avisos').then((m) => m.PainelAvisos),
+      },
+      {
+        path: 'instituicao',
+        title: 'Minha instituição | AmoPatinhas',
+        canActivate: [exigirPerfil('ong', 'clinica')],
+        loadComponent: () => import('./features/painel/minha-instituicao').then((m) => m.MinhaInstituicao),
+      },
+      {
+        path: 'admin',
+        canActivate: [exigirPerfil('admin')],
+        children: [
+          {
+            path: '',
+            title: 'Relatórios | AmoPatinhas',
+            loadComponent: () => import('./features/admin/admin-relatorios').then((m) => m.AdminRelatorios),
+          },
+          {
+            path: 'denuncias',
+            title: 'Denúncias | AmoPatinhas',
+            loadComponent: () => import('./features/admin/admin-denuncias').then((m) => m.AdminDenuncias),
+          },
+          {
+            path: 'instituicoes',
+            title: 'Aprovar instituições | AmoPatinhas',
+            loadComponent: () => import('./features/admin/admin-instituicoes').then((m) => m.AdminInstituicoes),
+          },
+          {
+            path: 'usuarios',
+            title: 'Usuários | AmoPatinhas',
+            loadComponent: () => import('./features/admin/admin-usuarios').then((m) => m.AdminUsuarios),
+          },
+        ],
+      },
+    ],
   },
   {
     path: '**',

@@ -7,8 +7,21 @@
  * (ISO 11784). Com DADOS_DEMONSTRATIVOS=true no .env, a API avisa o front-end,
  * que exibe o aviso "Dados demonstrativos" nas telas.
  *
+ * Contas de demonstração (todas com a senha Demo@2026):
+ *   admin@example.org         administrador
+ *   ong@example.org           Abrigo Exemplo Rio Negro
+ *   ong2@example.org          ONG Exemplo Patas do Tarumã
+ *   clinica@example.org       Clínica Veterinária Exemplo Adrianópolis
+ *   tutor1@example.org        tutor (dono do Pipoca, que está perdido)
+ *   tutor2@example.org        tutora
+ *   ong.nova@example.org      ONG aguardando aprovação do administrador
+ *
  * Atenção: este seed apaga os dados das tabelas antes de inserir.
  */
+
+const bcrypt = require('bcryptjs');
+
+const SENHA_DEMO = 'Demo@2026';
 
 const instituicoes = [
   {
@@ -53,13 +66,38 @@ const instituicoes = [
     servicos: 'Consultas; Exames; Vacinação', horario: 'Segunda a sábado, das 8h às 14h',
     endereco: 'Travessa Exemplo, 10', telefone: '(92) 90000-0007', email: 'consultorio.parque10@example.org',
   },
+  {
+    id: 8, tipo: 'ong', nome: 'ONG Exemplo Ponta Negra', bairro: 'Ponta Negra',
+    descricao: 'Cadastro novo, aguardando a aprovação do administrador.',
+    servicos: 'Resgate; Adoção', horario: 'Sábados, das 9h às 13h',
+    telefone: '(92) 90000-0008', email: 'contato.pontanegra@example.org',
+  },
 ];
 
-// Contas fictícias sem login: o hash "!" não corresponde a nenhuma senha.
 const usuarios = [
-  { id: 1, nome: 'Tutor Demonstrativo 1', email: 'tutor1@example.org', senha_hash: '!', perfil: 'tutor' },
-  { id: 2, nome: 'Tutora Demonstrativa 2', email: 'tutor2@example.org', senha_hash: '!', perfil: 'tutor' },
+  { id: 1, nome: 'Tutor Demonstrativo 1', email: 'tutor1@example.org', perfil: 'tutor', telefone: '(92) 90000-1001' },
+  { id: 2, nome: 'Tutora Demonstrativa 2', email: 'tutor2@example.org', perfil: 'tutor', telefone: '(92) 90000-1002' },
+  { id: 3, nome: 'Administração AmoPatinhas', email: 'admin@example.org', perfil: 'admin' },
+  { id: 4, nome: 'Equipe do Abrigo Exemplo', email: 'ong@example.org', perfil: 'ong' },
+  { id: 5, nome: 'Equipe da Patas do Tarumã', email: 'ong2@example.org', perfil: 'ong' },
+  { id: 6, nome: 'Clínica Exemplo Adrianópolis', email: 'clinica@example.org', perfil: 'clinica' },
+  { id: 7, nome: 'ONG Nova Exemplo', email: 'ong.nova@example.org', perfil: 'ong' },
 ];
+
+// Posição aproximada no centro de cada bairro, para o mapa (as instituições são fictícias)
+const COORDENADAS = {
+  1: [-3.1046, -60.0517],
+  2: [-3.0127, -60.0438],
+  3: [-3.0712, -59.9298],
+  4: [-3.0569, -60.0136],
+  5: [-3.1, -60.0118],
+  6: [-3.0335, -59.9872],
+  7: [-3.0836, -60.0104],
+  8: [-3.0731, -60.0942],
+};
+
+// Quem administra cada instituição (id da instituição: id do usuário)
+const gestores = { 1: 4, 2: 5, 5: 6 };
 
 const animais = [
   { id: 1, codigo: 'AP-2026-0001', nome: 'Tucumã', especie: 'cachorro', raca: null, sexo: 'macho', idade_estimada_meses: 24, porte: 'medio', cor: 'Caramelo', caracteristicas: 'Pelagem curta e orelhas em pé', descricao: 'Resgatado perto da feira da Compensa. Brincalhão, se dá bem com outros cães e com crianças.', situacao: 'disponivel', microchip: '999000000000001', bairro: 'Compensa', data_resgate: '2026-03-12' },
@@ -157,9 +195,28 @@ const registrosSaude = [
   instituicao_id,
 }));
 
+const solicitacoes = [
+  { animal_id: 1, usuario_id: 2, status: 'pendente', mensagem: 'Moro em casa com quintal e já tive cachorro. Posso visitar no sábado.' },
+  { animal_id: 3, usuario_id: 1, status: 'em_analise', mensagem: 'Tenho espaço e tempo para passeios diários.' },
+  { animal_id: 13, usuario_id: 1, status: 'aprovada', mensagem: 'Quero adotar o Caju.', analisado_por: 4 },
+];
+
+const denuncias = [
+  { protocolo: 'DEN-2026-K7M4QX', categoria: 'abandono', descricao: 'Filhotes deixados em uma caixa perto da parada de ônibus.', data_ocorrencia: '2026-10-18', local_referencia: 'Avenida Exemplo, perto da parada', bairro: 'Cidade Nova', status: 'registrada', anonima: true },
+  { protocolo: 'DEN-2026-P2W8HZ', categoria: 'maus_tratos', descricao: 'Cachorro preso em corrente curta, sem água, há vários dias.', data_ocorrencia: '2026-10-15', local_referencia: 'Rua Exemplo, casa de muro azul', bairro: 'Compensa', contato_retorno: 'vizinho.exemplo@example.org', status: 'em_analise', anonima: false },
+  { protocolo: 'DEN-2026-R5T9NB', categoria: 'situacao_risco', descricao: 'Gato preso no telhado de um galpão abandonado.', data_ocorrencia: '2026-10-02', local_referencia: 'Galpão na Rua Exemplo', bairro: 'Flores', status: 'encerrada', anonima: true },
+];
+
+const avisos = [
+  { animal_id: 17, local_referencia: 'Praça perto do Parque dos Bilhares', data_avistamento: '2026-10-20', mensagem: 'Vi um shih-tzu com coleira vermelha andando sozinho por volta das 18h.', contato: 'leitor.exemplo@example.org' },
+];
+
 exports.seed = async function (knex) {
+  const senhaHash = await bcrypt.hash(SENHA_DEMO, 10);
+
   await knex.transaction(async (trx) => {
     // Ordem inversa das dependências entre as tabelas
+    await trx('avisos').del();
     await trx('registros_saude').del();
     await trx('vinculos_responsavel').del();
     await trx('solicitacoes_adocao').del();
@@ -168,10 +225,23 @@ exports.seed = async function (knex) {
     await trx('instituicoes').del();
     await trx('usuarios').del();
 
-    await trx('usuarios').insert(usuarios);
-    await trx('instituicoes').insert(instituicoes);
+    await trx('usuarios').insert(
+      usuarios.map((usuario) => ({ ...usuario, senha_hash: senhaHash, aceitou_termos_em: trx.fn.now() })),
+    );
+    await trx('instituicoes').insert(
+      instituicoes.map((instituicao) => ({
+        ...instituicao,
+        latitude: COORDENADAS[instituicao.id][0],
+        longitude: COORDENADAS[instituicao.id][1],
+        usuario_id: gestores[instituicao.id] ?? (instituicao.id === 8 ? 7 : null),
+        aprovada: instituicao.id !== 8,
+      })),
+    );
     await trx('animais').insert(animais);
     await trx('vinculos_responsavel').insert(vinculos);
     await trx('registros_saude').insert(registrosSaude);
+    await trx('solicitacoes_adocao').insert(solicitacoes);
+    await trx('denuncias').insert(denuncias);
+    await trx('avisos').insert(avisos);
   });
 };

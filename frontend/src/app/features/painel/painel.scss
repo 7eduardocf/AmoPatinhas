@@ -1,0 +1,268 @@
+// Estilos comuns às páginas do painel
+:host {
+  display: block;
+}
+
+.topo-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+    margin: 0;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    color: var(--pedra);
+  }
+}
+
+.aviso-info,
+.aviso-erro,
+.aviso-ok {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  margin: 0 0 1.25rem;
+}
+
+.aviso-info {
+  background: var(--latao-claro);
+  color: #5a3e0c;
+}
+
+.aviso-erro {
+  background: #fbe4e1;
+  color: var(--alerta);
+  font-weight: 700;
+}
+
+.aviso-ok {
+  background: var(--broto);
+  color: var(--mata-escura);
+  font-weight: 700;
+}
+
+.lista-linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--linha);
+
+  > li {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--linha);
+  }
+}
+
+.selo {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--broto);
+  color: var(--mata-escura);
+
+  &.pendente,
+  &.registrada,
+  &.alerta {
+    background: var(--latao-claro);
+    color: #6b4a10;
+  }
+
+  &.recusada,
+  &.inativo {
+    background: #fbe4e1;
+    color: var(--alerta);
+  }
+
+  &.encerrada {
+    background: #ececec;
+    color: #444;
+  }
+}
+
+.acoes-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.dados-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  color: var(--pedra);
+  font-size: 0.95rem;
+  margin: 0.25rem 0 0;
+}
+
+.formulario-painel {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 52rem;
+
+  mat-form-field {
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+
+  legend {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--mata-escura);
+    margin-bottom: 0.75rem;
+  }
+}
+
+.grade-campos {
+  display: grid;
+  gap: 0 1rem;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .grade-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grade-campos.tres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .campo-largo {
+    grid-column: 1 / -1;
+  }
+}
+
+.botoes-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 2rem;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  dd {
+    order: -1;
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 2.4rem;
+    font-weight: 740;
+    line-height: 1.1;
+    color: var(--mata-escura);
+  }
+
+  dt {
+    color: var(--pedra);
+  }
+
+  a {
+    margin-top: 0.6rem;
+    font-weight: 700;
+  }
+}
+
+.titulo-atalhos {
+  font-size: 1.35rem;
+}
+
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.desativado {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.dica {
+  margin-top: 1.25rem;
+  color: var(--pedra);
+}
+
+.foto-campo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.foto-previa {
+  width: 160px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--linha);
+}
+
+.botao-arquivo {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--outline, #7c8b83);
+  border-radius: 999px;
+  color: var(--mata);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+input[type='file']:focus-visible + .botao-arquivo {
+  outline: 3px solid var(--latao);
+  outline-offset: 3px;
+}
+
+.cabeca-pedido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.nome-animal {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.interessado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.6rem 0 0;
+}
+
+blockquote {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--latao);
+  background: #fbf7ee;
+  border-radius: 0 10px 10px 0;
+}

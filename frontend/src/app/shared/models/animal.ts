@@ -62,6 +62,30 @@ export interface AnimalDetalhe extends AnimalResumo {
   microchipFinal: string | null;
   historicoSaude: RegistroSaude[];
   responsavel: Responsavel | null;
+  /** Só vem quando há sessão: o que o usuário logado pode fazer com este animal. */
+  permissoes?: { gerenciar: boolean; registrarSaude: boolean };
+}
+
+/** Dados enviados ao cadastrar ou editar um animal. */
+export interface DadosAnimal {
+  nome: string | null;
+  especie: Especie;
+  raca: string | null;
+  sexo: Sexo;
+  idadeEstimadaMeses: number | null;
+  porte: Porte | null;
+  cor: string | null;
+  caracteristicas: string | null;
+  descricao: string | null;
+  situacao: Situacao;
+  microchip: string | null;
+  bairro: string | null;
+  dataResgate: string | null;
+  instituicaoId?: number | null;
+}
+
+export interface AnimalDoResponsavel extends AnimalResumo {
+  avisosNaoLidos: number;
 }
 
 export interface FiltrosAnimais {

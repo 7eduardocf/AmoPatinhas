@@ -1,0 +1,59 @@
+@let estado = animal();
+
+<div class="conteiner pagina">
+  @if (estado.status === 'carregando') {
+    <app-estado-carregando texto="Carregando o animal" />
+  } @else if (estado.status === 'erro') {
+    <p class="aviso-erro">{{ estado.erro.mensagem }}</p>
+  } @else {
+    @let a = estado.dados.animal;
+    <div class="grade">
+      <app-plaquinha [animal]="a" tamanho="grande" [comLink]="false" [mostrarSituacao]="true" />
+      <div>
+        @if (enviado()) {
+          <h1>Aviso enviado. Obrigado!</h1>
+          <p class="lide">O responsável por {{ a.nome ?? 'este animal' }} vai ver o seu recado no painel dele.</p>
+          <a mat-stroked-button [routerLink]="['/animais', a.codigo]">Voltar para a ficha</a>
+        } @else if (a.situacao !== 'perdido') {
+          <h1>{{ a.nome ?? 'Este animal' }} não está marcado como perdido</h1>
+          <a mat-stroked-button [routerLink]="['/animais', a.codigo]">Voltar para a ficha</a>
+        } @else {
+          <h1>Viu o {{ a.nome ?? 'animal' }}?</h1>
+          <p class="lide">
+            Conte onde e quando. O aviso vai direto para o responsável, sem mostrar os dados pessoais de
+            ninguém. Não precisa ter conta.
+          </p>
+          <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+            <mat-form-field appearance="outline" class="campo">
+              <mat-label>Onde você viu</mat-label>
+              <input matInput formControlName="localReferencia" />
+              <mat-hint>Rua, praça ou ponto de referência.</mat-hint>
+              <mat-error>Diga onde o animal foi visto.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo">
+              <mat-label>Quando</mat-label>
+              <input matInput type="date" formControlName="dataAvistamento" [max]="hoje" />
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo">
+              <mat-label>Recado</mat-label>
+              <textarea matInput formControlName="mensagem" rows="4"></textarea>
+              <mat-hint>Ex.: estava sozinho, parecia bem, seguiu em direção ao centro.</mat-hint>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="campo">
+              <mat-label>Seu contato (opcional)</mat-label>
+              <input matInput formControlName="contato" />
+              <mat-hint>Telefone ou e-mail, se quiser que o responsável fale com você.</mat-hint>
+            </mat-form-field>
+            @if (erro()) {
+              <p class="aviso-erro" role="alert">{{ erro() }}</p>
+            }
+            <div class="acoes">
+              <button mat-flat-button type="submit" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Enviar aviso' }}</button>
+              <a mat-stroked-button [routerLink]="['/animais', a.codigo]">Cancelar</a>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  }
+</div>

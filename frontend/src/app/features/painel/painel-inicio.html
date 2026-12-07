@@ -1,0 +1,83 @@
+@let estado = resumo();
+
+<header class="topo-pagina">
+  <div>
+    <h1>Olá, {{ usuario()?.nome?.split(' ')?.[0] }}</h1>
+    <p>Este é o seu painel no AmoPatinhas.</p>
+  </div>
+</header>
+
+@if (aguardandoAprovacao()) {
+  <p class="aviso-info">
+    A instituição <strong>{{ usuario()?.instituicao?.nome }}</strong> está aguardando a aprovação da
+    administração. Enquanto isso, ela não aparece no site e ainda não pode cadastrar animais nem
+    registrar dados de saúde.
+  </p>
+}
+
+@if (estado.status === 'carregando') {
+  <app-estado-carregando texto="Carregando o seu resumo" />
+} @else if (estado.status === 'erro') {
+  <p class="aviso-erro">{{ estado.erro.mensagem }}</p>
+} @else {
+  @let numeros = estado.dados;
+  <dl class="resumo">
+    @if (numeros.animais !== null) {
+      <div>
+        <dt>{{ perfil() === 'admin' ? 'animais no sistema' : 'animais sob sua responsabilidade' }}</dt>
+        <dd>{{ numeros.animais }}</dd>
+        <a routerLink="/painel/animais">Ver animais</a>
+      </div>
+    }
+    @if (numeros.pedidosAbertos !== null) {
+      <div>
+        <dt>{{ perfil() === 'tutor' ? 'pedidos de adoção em andamento' : 'pedidos de adoção para analisar' }}</dt>
+        <dd>{{ numeros.pedidosAbertos }}</dd>
+        <a routerLink="/painel/adocoes">Ver adoções</a>
+      </div>
+    }
+    @if (numeros.avisosNaoLidos !== null) {
+      <div>
+        <dt>avisos de encontrados não lidos</dt>
+        <dd>{{ numeros.avisosNaoLidos }}</dd>
+        <a routerLink="/painel/avisos">Ver avisos</a>
+      </div>
+    }
+    @if (numeros.denunciasNovas !== null) {
+      <div>
+        <dt>denúncias novas</dt>
+        <dd>{{ numeros.denunciasNovas }}</dd>
+        <a routerLink="/painel/admin/denuncias">Analisar denúncias</a>
+      </div>
+    }
+  </dl>
+}
+
+<h2 class="titulo-atalhos">O que você quer fazer?</h2>
+<div class="atalhos">
+  @switch (perfil()) {
+    @case ('tutor') {
+      <a mat-flat-button routerLink="/adocao">Ver animais para adoção</a>
+      <a mat-stroked-button routerLink="/painel/animais/novo">Cadastrar meu animal</a>
+    }
+    @case ('ong') {
+      <a mat-flat-button routerLink="/painel/animais/novo" [class.desativado]="aguardandoAprovacao()">Cadastrar animal resgatado</a>
+      <a mat-stroked-button routerLink="/painel/adocoes">Analisar pedidos de adoção</a>
+    }
+    @case ('clinica') {
+      <a mat-flat-button routerLink="/animais">Procurar animal para registrar atendimento</a>
+      <a mat-stroked-button routerLink="/painel/instituicao">Atualizar dados da clínica</a>
+    }
+    @case ('admin') {
+      <a mat-flat-button routerLink="/painel/admin/denuncias">Analisar denúncias</a>
+      <a mat-stroked-button routerLink="/painel/admin/instituicoes">Aprovar ONGs e clínicas</a>
+      <a mat-stroked-button routerLink="/painel/admin">Ver relatórios</a>
+    }
+  }
+</div>
+@if (perfil() === 'clinica') {
+  <p class="dica">
+    Para registrar uma vacina, castração ou tratamento, abra a ficha do animal (pelo código AP ou pelo
+    microchip) e use o formulário "Registrar na ficha de saúde".
+  </p>
+}

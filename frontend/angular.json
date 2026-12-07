@@ -31,10 +31,14 @@
               }
             ],
             "styles": [
+              "leaflet/dist/leaflet.css",
               "@fontsource/atkinson-hyperlegible-next/400.css",
               "@fontsource/atkinson-hyperlegible-next/700.css",
               "@fontsource-variable/bricolage-grotesque/index.css",
               "src/styles.scss"
+            ],
+            "allowedCommonJsDependencies": [
+              "leaflet"
             ]
           },
           "configurations": {

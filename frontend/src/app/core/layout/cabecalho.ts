@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { SessaoService } from '../sessao/sessao.service';
 import { Marca } from '../../shared/components/marca';
 
 @Component({
@@ -11,7 +12,14 @@ import { Marca } from '../../shared/components/marca';
   styleUrl: './cabecalho.scss',
 })
 export class Cabecalho {
+  readonly sessao = inject(SessaoService);
+  private readonly router = inject(Router);
   readonly menuAberto = signal(false);
+
+  sair(): void {
+    this.fecharMenu();
+    this.sessao.sair().subscribe(() => this.router.navigate(['/']));
+  }
 
   readonly links = [
     { rota: '/adocao', texto: 'Adoção', exato: false },

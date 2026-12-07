@@ -1,0 +1,86 @@
+.filtro-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.periodo {
+  color: var(--pedra);
+}
+
+.graficos {
+  display: grid;
+  gap: 2rem;
+
+  h2 {
+    font-size: 1.2rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .graficos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) 2.5rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .barra {
+    display: block;
+    height: 0.9rem;
+    min-width: 3px;
+    border-radius: 999px;
+    background: var(--folha);
+  }
+
+  .barra.alerta {
+    background: var(--latao);
+  }
+
+  strong {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.7rem 0.6rem;
+    border-bottom: 1px solid var(--linha);
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--pedra);
+    font-weight: 700;
+  }
+}
+
+.busca-admin {
+  max-width: 28rem;
+}

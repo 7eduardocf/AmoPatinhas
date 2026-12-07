@@ -1,0 +1,42 @@
+<div class="conteiner pagina-auth">
+  <div class="cartao-auth">
+    <h1>Entrar</h1>
+    @if (!disponivel) {
+      <p class="aviso-erro" role="alert">O login não funciona no modo demonstração, porque ele roda sem a API.</p>
+    }
+    <p class="lide">Use o e-mail e a senha da sua conta no AmoPatinhas.</p>
+
+    <form [formGroup]="formulario" (ngSubmit)="entrar()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" />
+        @if (formulario.controls.email.hasError('required')) {
+          <mat-error>Informe o seu e-mail.</mat-error>
+        } @else if (formulario.controls.email.hasError('email')) {
+          <mat-error>Este e-mail não parece válido.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Senha</mat-label>
+        <input matInput type="password" formControlName="senha" autocomplete="current-password" />
+        <mat-error>Informe a sua senha.</mat-error>
+      </mat-form-field>
+
+      @if (erro()) {
+        <p class="aviso-erro" role="alert">{{ erro() }}</p>
+      }
+
+      <button mat-flat-button type="submit" class="botao-largo" [disabled]="enviando() || !disponivel">
+        {{ enviando() ? 'Entrando…' : 'Entrar' }}
+      </button>
+    </form>
+
+    <p class="rodape-auth">
+      Ainda não tem conta? <a routerLink="/cadastrar" [queryParams]="{ voltar: voltar() }">Criar conta</a>
+    </p>
+    <p class="nota-auth">
+      Esqueceu a senha? Fale com a administração do AmoPatinhas para criar uma nova.
+    </p>
+  </div>
+</div>

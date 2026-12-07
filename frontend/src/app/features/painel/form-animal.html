@@ -1,0 +1,165 @@
+<header class="topo-pagina">
+  <div>
+    <h1>{{ editando() ? 'Editar animal' : 'Cadastrar animal' }}</h1>
+    <p>
+      @if (editando()) {
+        Código <strong class="codigo-gravado">{{ codigo() }}</strong>. As alterações aparecem na ficha pública.
+      } @else {
+        O sistema gera o código de identificação (AP) automaticamente.
+      }
+    </p>
+  </div>
+</header>
+
+@if (carregando()) {
+  <app-estado-carregando texto="Carregando o cadastro" />
+} @else if (semPermissao()) {
+  <p class="aviso-erro">Só o responsável pelo animal pode editar este cadastro.</p>
+  <a mat-stroked-button [routerLink]="['/animais', codigo()]">Ver a ficha do animal</a>
+} @else {
+  <form class="formulario-painel" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="grade-campos">
+        <mat-form-field appearance="outline">
+          <mat-label>Nome</mat-label>
+          <input matInput formControlName="nome" />
+          <mat-hint>Deixe em branco se o animal ainda não tem nome.</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Situação</mat-label>
+          <mat-select formControlName="situacao">
+            @for (situacao of situacoes(); track situacao) {
+              <mat-option [value]="situacao">{{ situacao | rotulo: 'situacao' }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>Escolha a situação do animal.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Microchip</mat-label>
+          <input matInput formControlName="microchip" inputmode="numeric" autocomplete="off" />
+          @if (microchipFinal()) {
+            <mat-hint>Atual: terminado em {{ microchipFinal() }}. Deixe em branco para manter.</mat-hint>
+          } @else {
+            <mat-hint>Número completo, de 9 a 15 dígitos, se houver.</mat-hint>
+          }
+          <mat-error>O microchip deve ter de 9 a 15 dígitos.</mat-error>
+        </mat-form-field>
+        @if (ehAdmin() && !editando()) {
+          <mat-form-field appearance="outline">
+            <mat-label>ONG responsável</mat-label>
+            <mat-select formControlName="instituicaoId">
+              @for (ong of ongs(); track ong.id) {
+                <mat-option [value]="ong.id">{{ ong.nome }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Escolha a ONG que vai cuidar do animal.</mat-error>
+          </mat-form-field>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Características</legend>
+      <div class="grade-campos tres">
+        <mat-form-field appearance="outline">
+          <mat-label>Espécie</mat-label>
+          <mat-select formControlName="especie">
+            @for (especie of especies; track especie) {
+              <mat-option [value]="especie">{{ especie | rotulo: 'especie' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Sexo</mat-label>
+          <mat-select formControlName="sexo">
+            @for (sexo of sexos; track sexo) {
+              <mat-option [value]="sexo">{{ sexo | rotulo: 'sexo' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Porte</mat-label>
+          <mat-select formControlName="porte">
+            <mat-option value="">Não informado</mat-option>
+            @for (porte of portes; track porte) {
+              <mat-option [value]="porte">{{ porte | rotulo: 'porte' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Raça</mat-label>
+          <input matInput formControlName="raca" />
+          <mat-hint>Em branco = sem raça definida.</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Idade (anos)</mat-label>
+          <input matInput type="number" min="0" max="30" formControlName="anos" />
+          <mat-error>Entre 0 e 30.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>e meses</mat-label>
+          <input matInput type="number" min="0" max="11" formControlName="meses" />
+          <mat-hint>Idade aproximada, se souber.</mat-hint>
+          <mat-error>Entre 0 e 11.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Cor</mat-label>
+          <input matInput formControlName="cor" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Bairro de referência</mat-label>
+          <input matInput formControlName="bairro" />
+          <mat-hint>Só o bairro, nunca o endereço.</mat-hint>
+        </mat-form-field>
+        @if (perfil() !== 'tutor') {
+          <mat-form-field appearance="outline">
+            <mat-label>Data do resgate</mat-label>
+            <input matInput type="date" formControlName="dataResgate" [max]="hoje" />
+          </mat-form-field>
+        }
+      </div>
+      <mat-form-field appearance="outline" class="campo-largo">
+        <mat-label>Sinais particulares</mat-label>
+        <textarea matInput formControlName="caracteristicas" rows="2"></textarea>
+        <mat-hint>Ex.: mancha branca no peito, orelha caída, coleira azul.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="campo-largo">
+        <mat-label>Sobre o animal</mat-label>
+        <textarea matInput formControlName="descricao" rows="3"></textarea>
+        <mat-hint>Temperamento, história, com quem se dá bem. Aparece na ficha pública.</mat-hint>
+      </mat-form-field>
+    </fieldset>
+
+    <fieldset>
+      <legend>Foto</legend>
+      <div class="foto-campo">
+        @if (previa() || fotoAtual()) {
+          <img [src]="previa() ?? fotoAtual()" alt="Foto do animal" class="foto-previa" />
+        }
+        <div>
+          <input
+            id="foto"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            (change)="escolherFoto($event)"
+            class="apenas-leitor-de-tela"
+          />
+          <label for="foto" class="botao-arquivo">{{ previa() || fotoAtual() ? 'Trocar foto' : 'Escolher foto' }}</label>
+          <p class="dados-linha">JPG, PNG ou WEBP, até 5 MB. Uma foto nítida do rosto ajuda na adoção.</p>
+        </div>
+      </div>
+    </fieldset>
+
+    @if (erro()) {
+      <p class="aviso-erro" role="alert">{{ erro() }}</p>
+    }
+
+    <div class="botoes-formulario">
+      <button mat-flat-button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Salvando…' : editando() ? 'Salvar alterações' : 'Cadastrar animal' }}
+      </button>
+      <a mat-stroked-button routerLink="/painel/animais">Cancelar</a>
+    </div>
+  </form>
+}

@@ -1,0 +1,145 @@
+.pagina {
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 7vw, 5rem);
+  max-width: 52rem;
+}
+
+.lide {
+  font-size: 1.12rem;
+  color: var(--pedra);
+}
+
+.emergencia {
+  font-weight: 700;
+  color: var(--alerta);
+}
+
+.formulario {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.duas-colunas {
+  display: grid;
+  gap: 0 1rem;
+}
+
+@media (min-width: 720px) {
+  .duas-colunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.foto,
+.identificacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.identificacao {
+  flex-direction: column;
+  align-items: stretch;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.botao-arquivo {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid #7c8b83;
+  border-radius: 999px;
+  color: var(--mata);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+input[type='file']:focus-visible + .botao-arquivo {
+  outline: 3px solid var(--latao);
+  outline-offset: 3px;
+}
+
+.nota {
+  font-size: 0.92rem;
+  color: var(--pedra);
+  margin: 0;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.aviso-erro {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: #fbe4e1;
+  color: var(--alerta);
+  font-weight: 700;
+}
+
+.protocolo {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  color: var(--mata-escura);
+  padding: 1rem 1.5rem;
+  background: var(--latao-claro);
+  border-radius: 16px;
+  display: inline-block;
+}
+
+.andamento {
+  list-style: none;
+  margin: 1.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    color: var(--pedra);
+  }
+
+  li::before {
+    content: '';
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 2px solid var(--linha);
+    flex: none;
+  }
+
+  li.feito {
+    color: var(--mata-escura);
+    font-weight: 700;
+  }
+
+  li.feito::before {
+    background: var(--folha);
+    border-color: var(--folha);
+  }
+}
+
+.busca-protocolo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 1.25rem;
+
+  mat-form-field {
+    flex: 1 1 16rem;
+  }
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}

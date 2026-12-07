@@ -1,0 +1,78 @@
+@let estado = denuncias();
+
+<header class="topo-pagina">
+  <div>
+    <h1>Denúncias</h1>
+    <p>Só a administração vê o conteúdo. Quem denunciou acompanha apenas o status, pelo protocolo.</p>
+  </div>
+</header>
+
+<mat-button-toggle-group
+  [value]="filtro()"
+  (change)="filtrar($event.value)"
+  aria-label="Filtrar por status"
+  hideSingleSelectionIndicator
+>
+  <mat-button-toggle value="">Todas</mat-button-toggle>
+  <mat-button-toggle value="registrada">Novas</mat-button-toggle>
+  <mat-button-toggle value="em_analise">Em análise</mat-button-toggle>
+  <mat-button-toggle value="encaminhada">Encaminhadas</mat-button-toggle>
+  <mat-button-toggle value="encerrada">Encerradas</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (estado.status === 'carregando') {
+  <app-estado-carregando texto="Carregando denúncias" />
+} @else if (estado.status === 'erro') {
+  <p class="aviso-erro">{{ estado.erro.mensagem }}</p>
+} @else if (estado.dados.itens.length === 0) {
+  <app-estado-mensagem icone="report" titulo="Nenhuma denúncia com este status" />
+} @else {
+  <ul class="lista-linhas lista-denuncias">
+    @for (denuncia of estado.dados.itens; track denuncia.id) {
+      <li>
+        <div class="cabeca-pedido">
+          <strong class="codigo-gravado">{{ denuncia.protocolo }}</strong>
+          <span>{{ denuncia.categoria | rotulo: 'categoria' }}</span>
+          <span [class]="'selo ' + denuncia.status">{{ denuncia.status | rotulo: 'denuncia' }}</span>
+        </div>
+        <p class="dados-linha">
+          <span>Recebida em {{ denuncia.criadoEm | dataBr }}</span>
+          @if (denuncia.dataOcorrencia) {
+            <span>Ocorrência em {{ denuncia.dataOcorrencia | dataBr }}</span>
+          }
+          <span>{{ denuncia.localReferencia }}{{ denuncia.bairro ? ', ' + denuncia.bairro : '' }}</span>
+        </p>
+        <blockquote>{{ denuncia.descricao }}</blockquote>
+        <p class="dados-linha">
+          @if (denuncia.anonima) {
+            <span>Denúncia anônima</span>
+          } @else {
+            <span>
+              Autor: {{ denuncia.autor?.nome ?? 'visitante sem conta' }}
+              @if (denuncia.contatoRetorno) {
+                (contato: {{ denuncia.contatoRetorno }})
+              }
+            </span>
+          }
+          @if (denuncia.temAnexo) {
+            <a [href]="anexo(denuncia)" target="_blank" rel="noopener">Ver foto enviada</a>
+          }
+        </p>
+        @if (proximos[denuncia.status].length) {
+          <div class="acoes-linha">
+            @for (proximo of proximos[denuncia.status]; track proximo.status) {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="emAndamento() === denuncia.id"
+                (click)="mudarStatus(denuncia, proximo.status)"
+              >
+                {{ proximo.texto }}
+              </button>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}

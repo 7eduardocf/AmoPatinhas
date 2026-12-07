@@ -19,6 +19,16 @@ function tratarErros(erro, req, res, next) {
     return res.status(erro.status).json({ erro: erro.message, detalhes: erro.detalhes });
   }
 
+  if (erro.name === 'MulterError') {
+    const mensagem =
+      erro.code === 'LIMIT_FILE_SIZE' ? 'A imagem deve ter no máximo 5 MB.' : 'Não foi possível receber o arquivo.';
+    return res.status(400).json({ erro: mensagem });
+  }
+
+  if (erro.code === 'ER_DUP_ENTRY') {
+    return res.status(409).json({ erro: 'Já existe um cadastro com esses dados.' });
+  }
+
   if (erro.type === 'entity.parse.failed') {
     return res.status(400).json({ erro: 'O corpo da requisição não é um JSON válido.' });
   }

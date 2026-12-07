@@ -1,0 +1,76 @@
+<header class="topo-pagina">
+  <div>
+    <h1>Minha instituição</h1>
+    <p>Estes dados aparecem na página de ONGs e clínicas e na ficha dos animais.</p>
+  </div>
+</header>
+
+@if (!aprovada()) {
+  <p class="aviso-info">Aguardando aprovação da administração. Depois de aprovada, a instituição aparece no site.</p>
+}
+
+@if (carregando()) {
+  <app-estado-carregando texto="Carregando dados" />
+} @else {
+  <form class="formulario-painel" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <div class="grade-campos">
+      <mat-form-field appearance="outline" class="campo-largo">
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="nome" />
+        <mat-error>Informe o nome da instituição.</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="campo-largo">
+        <mat-label>O que a instituição faz</mat-label>
+        <textarea matInput formControlName="descricao" rows="3"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="campo-largo">
+        <mat-label>Serviços</mat-label>
+        <input matInput formControlName="servicos" />
+        <mat-hint>Separe com ponto e vírgula. Ex.: Resgate; Adoção; Castração</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Bairro</mat-label>
+        <input matInput formControlName="bairro" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Endereço</mat-label>
+        <input matInput formControlName="endereco" />
+        <mat-hint>Opcional. Lares temporários podem deixar em branco.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Telefone</mat-label>
+        <input matInput type="tel" formControlName="telefone" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail de contato</mat-label>
+        <input matInput type="email" formControlName="email" />
+        <mat-error>E-mail inválido.</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Site ou rede social</mat-label>
+        <input matInput formControlName="site" placeholder="https://" />
+        <mat-error>Comece com http:// ou https://</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Horário de atendimento</mat-label>
+        <input matInput formControlName="horario" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Latitude</mat-label>
+        <input matInput type="number" step="any" formControlName="latitude" />
+        <mat-hint>Para aparecer no mapa. No Google Maps, clique com o botão direito no local e copie os números.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Longitude</mat-label>
+        <input matInput type="number" step="any" formControlName="longitude" />
+      </mat-form-field>
+    </div>
+
+    @if (erro()) {
+      <p class="aviso-erro" role="alert">{{ erro() }}</p>
+    }
+    <div class="botoes-formulario">
+      <button mat-flat-button type="submit" [disabled]="enviando()">{{ enviando() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+}

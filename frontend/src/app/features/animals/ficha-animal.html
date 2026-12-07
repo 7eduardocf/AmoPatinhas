@@ -52,6 +52,12 @@
           <p class="descricao">{{ animal.descricao }}</p>
         }
 
+        @if (animal.permissoes?.gerenciar) {
+          <div class="acoes">
+            <a mat-stroked-button [routerLink]="['/painel/animais', animal.codigo, 'editar']">Editar cadastro</a>
+          </div>
+        }
+
         @if (animal.situacao === 'disponivel') {
           <div class="acoes">
             <a mat-flat-button [routerLink]="['/solicitar-adocao', animal.codigo]">
@@ -153,6 +159,38 @@
             </ol>
           } @else {
             <p class="texto-apoio">Nenhum registro de saúde até agora.</p>
+          }
+
+          @if (animal.permissoes?.registrarSaude) {
+            <form class="form-saude" [formGroup]="formSaude" (ngSubmit)="registrarSaude()" novalidate>
+              <h3>Registrar na ficha de saúde</h3>
+              <div class="campos-saude">
+                <mat-form-field appearance="outline">
+                  <mat-label>Tipo</mat-label>
+                  <mat-select formControlName="tipo">
+                    @for (tipo of tiposSaude; track tipo) {
+                      <mat-option [value]="tipo">{{ tipo | rotulo: 'saude' }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Data</mat-label>
+                  <input matInput type="date" formControlName="data" [max]="hoje" />
+                  <mat-error>Informe a data.</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="descricao-saude">
+                  <mat-label>Descrição</mat-label>
+                  <input matInput formControlName="descricao" placeholder="Ex.: V10, 2ª dose" />
+                  <mat-error>Descreva o registro.</mat-error>
+                </mat-form-field>
+              </div>
+              @if (erroSaude()) {
+                <p class="erro-saude" role="alert">{{ erroSaude() }}</p>
+              }
+              <button mat-flat-button type="submit" [disabled]="salvandoSaude()">
+                {{ salvandoSaude() ? 'Salvando…' : 'Adicionar registro' }}
+              </button>
+            </form>
           }
         </section>
 

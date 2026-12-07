@@ -1,5 +1,13 @@
 import { Location } from '@angular/common';
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatOption } from '@angular/material/core';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { GestaoApi } from '../../core/api/gestao-api';
+import { hojeEmManaus, mensagemDoErro } from '../../shared/formularios';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -31,6 +39,13 @@ const ICONES_SAUDE: Record<TipoRegistroSaude, string> = {
   selector: 'app-ficha-animal',
   imports: [
     RouterLink,
+    ReactiveFormsModule,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatError,
     MatButton,
     MatIcon,
     Plaquinha,
@@ -53,6 +68,18 @@ export class FichaAnimal {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
   private readonly recarregar$ = new Subject<void>();
+  private readonly api = inject(GestaoApi);
+  private readonly snack = inject(MatSnackBar);
+
+  readonly tiposSaude: TipoRegistroSaude[] = ['vacina', 'castracao', 'tratamento', 'doenca', 'alergia', 'procedimento'];
+  readonly hoje = hojeEmManaus();
+  readonly salvandoSaude = signal(false);
+  readonly erroSaude = signal<string | null>(null);
+  readonly formSaude = new FormGroup({
+    tipo: new FormControl<TipoRegistroSaude>('vacina', { nonNullable: true, validators: [Validators.required] }),
+    descricao: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+    data: new FormControl(this.hoje, { nonNullable: true, validators: [Validators.required] }),
+  });
 
   readonly estado = toSignal(
     combineLatest([toObservable(this.codigo), this.recarregar$.pipe(startWith(undefined))]).pipe(
@@ -85,5 +112,28 @@ export class FichaAnimal {
 
   recarregar(): void {
     this.recarregar$.next();
+  }
+
+  /** Clínicas aprovadas, a ONG responsável e a administração lançam dados na ficha de saúde. */
+  registrarSaude(): void {
+    if (this.formSaude.invalid) {
+      this.formSaude.markAllAsTouched();
+      return;
+    }
+    this.salvandoSaude.set(true);
+    this.erroSaude.set(null);
+    const valor = this.formSaude.getRawValue();
+    this.api.registrarSaude(this.codigo(), { ...valor, descricao: valor.descricao.trim() }).subscribe({
+      next: () => {
+        this.salvandoSaude.set(false);
+        this.formSaude.reset({ tipo: 'vacina', descricao: '', data: this.hoje });
+        this.snack.open('Registro adicionado à ficha de saúde.', 'Fechar', { duration: 4000 });
+        this.recarregar$.next();
+      },
+      error: (erro) => {
+        this.salvandoSaude.set(false);
+        this.erroSaude.set(mensagemDoErro(erro));
+      },
+    });
   }
 }

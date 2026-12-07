@@ -38,6 +38,7 @@
     }
 
     @if (estadoAtual.dados.itens.length) {
+      <app-mapa-instituicoes class="mapa" [instituicoes]="estadoAtual.dados.itens" />
       <ul class="instituicoes">
         @for (instituicao of estadoAtual.dados.itens; track instituicao.id) {
           <li class="instituicao">
@@ -119,8 +120,4 @@
     }
   }
 
-  <p class="nota-mapa">
-    <mat-icon svgIcon="construction" aria-hidden="true" />
-    A visualização das instituições em um mapa está em desenvolvimento.
-  </p>
 </div>

@@ -1,0 +1,83 @@
+@let estado = pedidos();
+
+<header class="topo-pagina">
+  <div>
+    <h1>{{ analisa() ? 'Pedidos de adoção' : 'Meus pedidos de adoção' }}</h1>
+    <p>
+      {{
+        analisa()
+          ? 'Pedidos para os animais da sua instituição. Converse com a pessoa antes de aprovar.'
+          : 'Acompanhe aqui a resposta da ONG para cada pedido.'
+      }}
+    </p>
+  </div>
+</header>
+
+@if (estado.status === 'carregando') {
+  <app-estado-carregando texto="Carregando pedidos" />
+} @else if (estado.status === 'erro') {
+  <p class="aviso-erro">{{ estado.erro.mensagem }}</p>
+} @else if (estado.dados.itens.length === 0) {
+  <app-estado-mensagem
+    icone="favorite"
+    titulo="Nenhum pedido por enquanto"
+    [texto]="analisa() ? 'Quando alguém pedir para adotar um dos seus animais, o pedido aparece aqui.' : 'Escolha um animal na página de adoção e clique em Quero adotar.'"
+  >
+    @if (!analisa()) {
+      <a mat-stroked-button routerLink="/adocao">Ver animais para adoção</a>
+    }
+  </app-estado-mensagem>
+} @else {
+  <ul class="lista-linhas">
+    @for (pedido of estado.dados.itens; track pedido.id) {
+      <li>
+        <div class="cabeca-pedido">
+          <a [routerLink]="['/animais', pedido.animal.codigo]" class="nome-animal">
+            {{ pedido.animal.nome ?? 'Animal sem nome' }}
+          </a>
+          <span class="codigo-gravado">{{ pedido.animal.codigo }}</span>
+          <span class="selo" [class]="'selo ' + pedido.status">{{ pedido.status | rotulo: 'adocao' }}</span>
+        </div>
+        <p class="dados-linha">
+          <span>Pedido em {{ pedido.criadoEm | dataBr }}</span>
+          @if (pedido.atualizadoEm !== pedido.criadoEm) {
+            <span>Atualizado em {{ pedido.atualizadoEm | dataBr }}</span>
+          }
+        </p>
+        @if (pedido.interessado) {
+          <p class="interessado">
+            <strong>{{ pedido.interessado.nome }}</strong>
+            <a [href]="'mailto:' + pedido.interessado.email">{{ pedido.interessado.email }}</a>
+            @if (pedido.interessado.telefone) {
+              <a [href]="'tel:' + pedido.interessado.telefone">{{ pedido.interessado.telefone }}</a>
+            }
+          </p>
+        }
+        @if (pedido.mensagem) {
+          <blockquote>{{ pedido.mensagem }}</blockquote>
+        }
+        @if (analisa()) {
+          <div class="acoes-linha">
+            @if (pedido.status === 'pendente') {
+              <button mat-flat-button type="button" [disabled]="emAndamento() === pedido.id" (click)="mudarStatus(pedido, 'em_analise')">
+                Colocar em análise
+              </button>
+            }
+            @if (pedido.status === 'em_analise') {
+              <button mat-flat-button type="button" [disabled]="emAndamento() === pedido.id" (click)="mudarStatus(pedido, 'aprovada')">
+                Aprovar adoção
+              </button>
+            }
+            @if (pedido.status === 'pendente' || pedido.status === 'em_analise') {
+              <button mat-stroked-button type="button" [disabled]="emAndamento() === pedido.id" (click)="mudarStatus(pedido, 'recusada')">
+                Recusar
+              </button>
+            }
+          </div>
+        } @else if (pedido.status === 'aprovada') {
+          <p class="aviso-ok">Adoção aprovada! {{ pedido.animal.nome ?? 'O animal' }} agora aparece em "Animais".</p>
+        }
+      </li>
+    }
+  </ul>
+}

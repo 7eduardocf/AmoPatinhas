@@ -9,6 +9,7 @@ import { InstituicoesDados } from '../../data/contratos';
 import { AvisoDemonstrativo } from '../../shared/components/aviso-demonstrativo';
 import { EstadoCarregando } from '../../shared/components/estado-carregando';
 import { EstadoMensagem } from '../../shared/components/estado-mensagem';
+import { MapaInstituicoes } from '../../shared/components/mapa-instituicoes';
 import { CARREGANDO, Estado, comEstado } from '../../shared/estado';
 import { RespostaInstituicoes, TipoInstituicao } from '../../shared/models/instituicao';
 import { RotuloPipe } from '../../shared/pipes/rotulo.pipe';
@@ -25,6 +26,7 @@ type FiltroTipo = TipoInstituicao | 'todas';
     EstadoCarregando,
     EstadoMensagem,
     AvisoDemonstrativo,
+    MapaInstituicoes,
     RotuloPipe,
   ],
   templateUrl: './lista-instituicoes.html',

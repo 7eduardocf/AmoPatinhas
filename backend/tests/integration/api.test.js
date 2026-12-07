@@ -1,8 +1,8 @@
 /**
- * Testes de integração: usam o MySQL configurado no .env.
- * Antes de rodar: npm run db:migrate && npm run db:seed
- * Os testes apenas leem dados; nada é alterado no banco.
+ * Testes de integração: usam o banco amopatinhas_teste (ver tests/integration/ambiente.js),
+ * recriado antes de cada execução. O banco de desenvolvimento nunca é alterado.
  */
+require('./ambiente');
 const request = require('supertest');
 const app = require('../../src/app');
 const db = require('../../src/db/conexao');

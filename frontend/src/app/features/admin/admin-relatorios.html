@@ -1,0 +1,89 @@
+@let estado = relatorio();
+
+<header class="topo-pagina">
+  <div>
+    <h1>Relatórios</h1>
+    <p>Números do período escolhido. Sem datas, mostra os últimos 90 dias.</p>
+  </div>
+</header>
+
+<form class="filtro-periodo" [formGroup]="filtro" (ngSubmit)="aplicar()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>De</mat-label>
+    <input matInput type="date" formControlName="inicio" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Até</mat-label>
+    <input matInput type="date" formControlName="fim" />
+  </mat-form-field>
+  <button mat-flat-button type="submit">Atualizar</button>
+</form>
+
+@if (estado.status === 'carregando') {
+  <app-estado-carregando texto="Montando o relatório" />
+} @else if (estado.status === 'erro') {
+  <p class="aviso-erro">{{ estado.erro.mensagem }}</p>
+} @else {
+  @let r = estado.dados;
+  <p class="periodo">Período: {{ r.periodo.inicio | dataBr }} a {{ r.periodo.fim | dataBr }}</p>
+
+  <dl class="resumo">
+    <div>
+      <dt>animais cadastrados no período</dt>
+      <dd>{{ r.animaisCadastrados }}</dd>
+    </div>
+    <div>
+      <dt>adoções aprovadas no período</dt>
+      <dd>{{ r.adocoesPorStatus['aprovada'] ?? 0 }}</dd>
+    </div>
+    <div>
+      <dt>denúncias recebidas no período</dt>
+      <dd>{{ soma(r.denunciasPorStatus) }}</dd>
+    </div>
+    <div>
+      <dt>vacinas e castrações registradas</dt>
+      <dd>{{ (r.registrosDeSaude['vacina'] ?? 0) + (r.registrosDeSaude['castracao'] ?? 0) }}</dd>
+    </div>
+  </dl>
+
+  <div class="graficos">
+    <section>
+      <h2>Animais por situação (hoje)</h2>
+      <ul class="barras">
+        @for (barra of barras(r.animaisPorSituacao, 'situacao'); track barra.rotulo) {
+          <li><span>{{ barra.rotulo }}</span><span class="barra" [style.width.%]="barra.largura"></span><strong>{{ barra.total }}</strong></li>
+        }
+      </ul>
+    </section>
+    <section>
+      <h2>Animais por bairro (hoje)</h2>
+      <ul class="barras">
+        @for (barra of barrasBairros(r.animaisPorBairro); track barra.rotulo) {
+          <li><span>{{ barra.rotulo }}</span><span class="barra" [style.width.%]="barra.largura"></span><strong>{{ barra.total }}</strong></li>
+        }
+      </ul>
+    </section>
+    <section>
+      <h2>Denúncias por categoria</h2>
+      @if (soma(r.denunciasPorCategoria) === 0) {
+        <p class="dados-linha">Nenhuma denúncia no período.</p>
+      }
+      <ul class="barras">
+        @for (barra of barras(r.denunciasPorCategoria, 'categoria'); track barra.rotulo) {
+          <li><span>{{ barra.rotulo }}</span><span class="barra alerta" [style.width.%]="barra.largura"></span><strong>{{ barra.total }}</strong></li>
+        }
+      </ul>
+    </section>
+    <section>
+      <h2>Registros de saúde por tipo</h2>
+      @if (soma(r.registrosDeSaude) === 0) {
+        <p class="dados-linha">Nenhum registro no período.</p>
+      }
+      <ul class="barras">
+        @for (barra of barras(r.registrosDeSaude, 'saude'); track barra.rotulo) {
+          <li><span>{{ barra.rotulo }}</span><span class="barra" [style.width.%]="barra.largura"></span><strong>{{ barra.total }}</strong></li>
+        }
+      </ul>
+    </section>
+  </div>
+}

@@ -11,7 +11,7 @@
         acompanhados por ONGs, clínicas e tutores da cidade.
       </p>
 
-      <form class="busca" role="search" aria-label="Procurar um animal" (ngSubmit)="buscar()">
+      <form class="busca" role="search" aria-label="Procurar um animal" (submit)="$event.preventDefault(); buscar()">
         <mat-form-field appearance="outline" class="campo-busca" subscriptSizing="dynamic">
           <mat-label>Procurar um animal</mat-label>
           <input matInput [formControl]="busca" autocomplete="off" />

@@ -31,10 +31,17 @@
           </li>
         }
       </ul>
-      <a mat-stroked-button routerLink="/entrar" class="entrar" (click)="fecharMenu()">
-        <mat-icon svgIcon="login" aria-hidden="true" />
-        Entrar
-      </a>
+      @if (sessao.logado()) {
+        <div class="conta">
+          <a mat-stroked-button routerLink="/painel" class="entrar" (click)="fecharMenu()">Meu painel</a>
+          <button mat-button type="button" class="sair" (click)="sair()">Sair</button>
+        </div>
+      } @else {
+        <a mat-stroked-button routerLink="/entrar" class="entrar" (click)="fecharMenu()">
+          <mat-icon svgIcon="login" aria-hidden="true" />
+          Entrar
+        </a>
+      }
     </nav>
   </div>
 </header>
