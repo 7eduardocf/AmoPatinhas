@@ -4,6 +4,7 @@ const avisosService = require('../services/avisos.service');
 const denunciasService = require('../services/denuncias.service');
 const instituicoesService = require('../services/instituicoes.service');
 const adminService = require('../services/admin.service');
+const { enviarArquivo } = require('../middlewares/upload');
 
 module.exports = {
   solicitarAdocao: async (req, res) => res.status(201).json(await adocoesService.solicitar(req.usuario, req.validado.body)),
@@ -23,7 +24,7 @@ module.exports = {
     res.json(await denunciasService.mudarStatus(req.usuario, req.validado.params.id, req.validado.body.status)),
   anexoDenuncia: async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.sendFile(await denunciasService.caminhoDoAnexo(req.validado.params.id));
+    await enviarArquivo(res, await denunciasService.caminhoDoAnexo(req.validado.params.id));
   },
 
   minhaInstituicao: async (req, res) => res.json(await instituicoesService.minha(req.usuario)),

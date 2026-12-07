@@ -12,7 +12,8 @@ module.exports = {
     // Datas (DATE) chegam como texto "AAAA-MM-DD", sem conversão de fuso horário.
     dateStrings: true,
   },
-  pool: { min: 0, max: 10 },
+  // Na Vercel cada cópia da função abre as próprias conexões: poucas bastam
+  pool: { min: 0, max: config.naVercel ? 3 : 10 },
   migrations: {
     directory: './src/db/migrations',
     tableName: 'knex_migrations',

@@ -1,0 +1,8 @@
+{
+  "name": "amopatinhas",
+  "private": true,
+  "description": "AmoPatinhas: sistema web para controle, gestão e bem-estar animal em Manaus (TCC, Fametro).",
+  "engines": {
+    "node": "24.x"
+  }
+}

@@ -21,7 +21,7 @@ function tratarErros(erro, req, res, next) {
 
   if (erro.name === 'MulterError') {
     const mensagem =
-      erro.code === 'LIMIT_FILE_SIZE' ? 'A imagem deve ter no máximo 5 MB.' : 'Não foi possível receber o arquivo.';
+      erro.code === 'LIMIT_FILE_SIZE' ? 'A imagem deve ter no máximo 4 MB.' : 'Não foi possível receber o arquivo.';
     return res.status(400).json({ erro: mensagem });
   }
 

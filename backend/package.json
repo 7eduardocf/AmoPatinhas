@@ -14,10 +14,12 @@
     "db:rollback": "knex migrate:rollback --all",
     "db:seed": "knex seed:run",
     "db:reset": "knex migrate:rollback --all && knex migrate:latest && knex seed:run",
+    "vercel:banco": "node src/db/preparar-vercel.js",
     "test": "jest tests/unit",
     "test:integracao": "jest --runInBand --globalSetup ./tests/integration/preparar-banco.js tests/integration"
   },
   "dependencies": {
+    "@vercel/blob": "2.9.0",
     "bcryptjs": "3.0.3",
     "cookie-parser": "1.4.7",
     "cors": "2.8.6",

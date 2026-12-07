@@ -145,6 +145,12 @@ O `test:integracao` apaga e recria os dados do `amopatinhas_teste` toda vez que 
 
 No frontend é só `npm test`.
 
+## Publicar na Vercel
+
+O projeto já está pronto para a Vercel: o site e a API ficam lá, o banco fica no TiDB Cloud
+(compatível com MySQL) e as fotos no Vercel Blob. O passo a passo está no
+[DEPLOY-VERCEL.md](DEPLOY-VERCEL.md).
+
 ## Rotas da API
 
 Públicas:
@@ -180,6 +186,8 @@ Quando dá erro, a API responde em JSON, por exemplo:
 - `PORT`: porta da API (padrão 3000)
 - `CORS_ORIGIN`: endereço do front que pode chamar a API
 - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` e `DB_NAME`: dados de acesso ao MySQL
+- `DB_SSL` (opcional): `true` para bancos na nuvem que exigem conexão criptografada, como o TiDB
+  Cloud. `DB_SSL_CA` só é preciso se o provedor usar um certificado próprio
 - `JWT_SECRET`: segredo que assina o login. Sem ele, a API cria um temporário e todo mundo
   precisa entrar de novo quando ela reinicia
 - `NODE_ENV`: `development` na nossa máquina, `production` num servidor com HTTPS
@@ -211,8 +219,8 @@ também não vai.
 
 - Não tem "esqueci minha senha" automático, porque o sistema não envia e-mail. Quem esquecer fala
   com a administração.
-- As fotos ficam salvas no disco do servidor. Numa hospedagem de verdade, o ideal seria um serviço
-  de armazenamento de arquivos.
+- No computador, as fotos ficam na pasta `backend/uploads`. Na Vercel elas vão para o Vercel Blob,
+  porque o disco das funções é apagado de tempos em tempos. O limite de cada foto é 4 MB.
 - O mapa precisa de internet para carregar.
 - Os testes com usuários e o questionário SUS (semana 14 do cronograma) são feitos por nós, com
   pessoas de verdade.

@@ -3,7 +3,7 @@ const config = require('../config/env');
 const instituicoesRepository = require('../repositories/instituicoes.repository');
 const { ErroApp } = require('../utils/erro-app');
 const { hojeEmManaus } = require('../utils/datas');
-const { apagarUpload } = require('../middlewares/upload');
+const { apagarUpload, enderecoPublico } = require('../middlewares/upload');
 const {
   instituicaoAprovada,
   permissoesSobreAnimal,
@@ -192,7 +192,7 @@ async function definirFoto(usuario, codigo, arquivo) {
     apagarUpload('animais', arquivo.filename);
     throw new ErroApp(403, 'Só o responsável pelo animal pode trocar a foto.');
   }
-  await animaisRepository.atualizar(animal.id, { foto_url: `/uploads/animais/${arquivo.filename}` });
+  await animaisRepository.atualizar(animal.id, { foto_url: enderecoPublico('animais', arquivo) });
   if (animal.foto_url) apagarUpload('animais', animal.foto_url);
   return obterPorCodigo(animal.codigo, usuario);
 }

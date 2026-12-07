@@ -9,8 +9,9 @@ const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
 
 const app = express();
 
-// Atrás de um proxy (ng serve ou servidor de produção), o IP real vem no cabeçalho X-Forwarded-For
-app.set('trust proxy', 'loopback');
+// Atrás de um proxy (ng serve ou servidor de produção), o IP real vem no cabeçalho X-Forwarded-For.
+// Na Vercel quem preenche esse cabeçalho é a própria Vercel, então ele é confiável.
+app.set('trust proxy', config.naVercel ? true : 'loopback');
 
 app.use(helmet());
 app.use(cors({ origin: config.origensCors, credentials: true }));

@@ -159,8 +159,8 @@ export class FormAnimal {
   escolherFoto(evento: Event): void {
     const arquivo = (evento.target as HTMLInputElement).files?.[0] ?? null;
     this.erro.set(null);
-    if (arquivo && arquivo.size > 5 * 1024 * 1024) {
-      this.erro.set('A imagem deve ter no máximo 5 MB.');
+    if (arquivo && arquivo.size > 4 * 1024 * 1024) {
+      this.erro.set('A imagem deve ter no máximo 4 MB.');
       return;
     }
     this.arquivoFoto = arquivo;
