@@ -6,9 +6,11 @@ const config = require('./src/config/env');
 
 module.exports = {
   client: 'mysql2',
+  // Sem "charset" aqui de propósito: com ele, o Knex põe "default character set" em cada tabela
+  // e o TiDB usa utf8mb4_bin, em que a busca diferencia maiúsculas e acentos. Sem ele, as tabelas
+  // herdam a collation do banco (utf8mb4_0900_ai_ci). A conexão do mysql2 já é utf8mb4 por padrão.
   connection: {
     ...config.banco,
-    charset: 'utf8mb4',
     // Datas (DATE) chegam como texto "AAAA-MM-DD", sem conversão de fuso horário.
     dateStrings: true,
   },
