@@ -37,10 +37,10 @@ compatível com MySQL e tem plano gratuito sem cartão. As fotos enviadas vão p
    | `DB_PASSWORD` | a senha do TiDB |
    | `DB_NAME` | `amopatinhas` |
    | `DB_SSL` | `true` |
-   | `JWT_SECRET` | um texto aleatório (comando abaixo) |
    | `DADOS_DEMONSTRATIVOS` | `true` |
 
-   Para gerar o `JWT_SECRET`, rode no PowerShell e copie o resultado:
+   O `JWT_SECRET` é opcional na Vercel: sem ele, a API tira o segredo das sessões da senha do
+   banco. Se quiser um próprio, gere no PowerShell e cadastre como `JWT_SECRET`:
 
    ```powershell
    node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -93,7 +93,7 @@ computador.
 ## Problemas comuns
 
 **O build para com "defina JWT_SECRET"**
-Falta a variável `JWT_SECRET` (pelo menos 32 caracteres). Cadastre e faça **Redeploy**.
+Falta a senha do banco (`DB_PASSWORD`). Cadastre e faça **Redeploy**.
 
 **O build para com "Confira DB_HOST e DB_PORT" ou "Confira DB_USER e DB_PASSWORD"**
 Algum dado do TiDB está errado. Copie de novo da tela **Connect** do TiDB.

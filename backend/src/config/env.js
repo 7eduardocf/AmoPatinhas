@@ -51,6 +51,11 @@ const producao = env.NODE_ENV === 'production' || naVercel;
 // Funciona no desenvolvimento, mas todo mundo precisa entrar de novo após reiniciar a API.
 // Em produção isso não serve: na Vercel cada cópia da função teria um segredo diferente.
 let jwtSegredo = env.JWT_SECRET;
+if (!jwtSegredo && naVercel && env.DB_PASSWORD) {
+  // Na Vercel, sem JWT_SECRET, o segredo sai da senha do banco (que já é secreta).
+  // Todas as cópias da função chegam ao mesmo valor. Um JWT_SECRET cadastrado tem prioridade.
+  jwtSegredo = crypto.createHmac('sha256', env.DB_PASSWORD).update('amopatinhas:sessoes').digest('hex');
+}
 if (!jwtSegredo) {
   if (producao) {
     throw new Error(
