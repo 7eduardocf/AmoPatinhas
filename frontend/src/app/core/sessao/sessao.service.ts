@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, firstValueFrom, map, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DadosCadastro, Perfil, UsuarioSessao } from '../../shared/models/gestao';
+import { ContaDemonstracao, DadosCadastro, Perfil, UsuarioSessao } from '../../shared/models/gestao';
 
 /**
  * Guarda quem está logado. O token fica num cookie httpOnly que o navegador envia sozinho;
@@ -40,6 +40,26 @@ export class SessaoService {
 
   cadastrar(dados: DadosCadastro): Observable<UsuarioSessao> {
     return this.http.post<{ usuario: UsuarioSessao }>(`${this.url}/cadastro`, dados).pipe(
+      map((resposta) => resposta.usuario),
+      tap((usuario) => this.usuario.set(usuario)),
+    );
+  }
+
+  /**
+   * Contas de demonstração para a entrada rápida. A lista só vem cheia quando a API
+   * está com DADOS_DEMONSTRATIVOS=true; com dados reais (ou sem API), vem vazia.
+   */
+  contasDemonstracao(): Observable<ContaDemonstracao[]> {
+    if (!this.disponivel) return of([]);
+    return this.http.get<{ ativa: boolean; contas: ContaDemonstracao[] }>(`${this.url}/demonstracao`).pipe(
+      map((resposta) => (resposta.ativa ? resposta.contas : [])),
+      catchError(() => of([])),
+    );
+  }
+
+  /** Entra numa conta de demonstração com um clique, sem digitar a senha. */
+  entrarDemonstracao(conta: string): Observable<UsuarioSessao> {
+    return this.http.post<{ usuario: UsuarioSessao }>(`${this.url}/demonstracao`, { conta }).pipe(
       map((resposta) => resposta.usuario),
       tap((usuario) => this.usuario.set(usuario)),
     );

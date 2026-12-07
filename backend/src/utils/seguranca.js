@@ -1,4 +1,3 @@
-const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../config/env');
@@ -52,13 +51,6 @@ function encerrarSessao(res) {
   res.clearCookie(NOME_COOKIE, opcoesCookie());
 }
 
-/** Código aleatório sem letras parecidas (O/0, I/1), usado nos protocolos. */
-function codigoAleatorio(tamanho) {
-  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const bytes = crypto.randomBytes(tamanho);
-  return Array.from(bytes, (byte) => letras[byte % letras.length]).join('');
-}
-
 module.exports = {
   NOME_COOKIE,
   gerarHashSenha,
@@ -66,5 +58,4 @@ module.exports = {
   lerToken,
   iniciarSessao,
   encerrarSessao,
-  codigoAleatorio,
 };

@@ -121,7 +121,14 @@ const animal = z.object({
   bairro: textoOpcional(80),
   dataResgate: dataOpcional,
   instituicaoId: z.coerce.number().int().positive().nullable().optional(),
+  // Só o administrador usa: cadastra o animal já com o tutor responsável
+  tutorEmail: z.preprocess(
+    (valor) => (typeof valor === 'string' && valor.trim() === '' ? null : valor),
+    z.email('E-mail do tutor inválido').trim().toLowerCase().max(160).nullable().optional(),
+  ),
 });
+
+const entradaDemonstracao = z.object({ conta: z.string().trim().min(1).max(40) });
 
 const registroSaude = z.object({
   tipo: z.enum(TIPOS_REGISTRO_SAUDE),
@@ -148,8 +155,13 @@ const denuncia = z.object({
 
 const statusDenuncia = z.object({ status: z.enum(STATUS_DENUNCIA) });
 
+// Formato atual: DEN-2026-0001 (ordem de cadastro). O antigo, com 6 letras e números, continua aceito.
 const protocolo = z.object({
-  protocolo: z.string().trim().toUpperCase().regex(/^DEN-\d{4}-[A-Z0-9]{6}$/, 'Protocolo inválido'),
+  protocolo: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^DEN-\d{4}-(\d{4,5}|[A-Z0-9]{6})$/, 'Use o formato DEN-2026-0001'),
 });
 
 const listarDenuncias = z.object({ status: z.enum(STATUS_DENUNCIA).optional() });
@@ -199,6 +211,7 @@ module.exports = {
   denuncia,
   statusDenuncia,
   protocolo,
+  entradaDemonstracao,
   listarDenuncias,
   aviso,
   instituicao,

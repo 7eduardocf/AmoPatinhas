@@ -50,7 +50,7 @@ compatível com MySQL e tem plano gratuito sem cartão. As fotos enviadas vão p
 
 Para conferir:
 
-- No log do build aparecem as linhas `[banco] Migrations aplicadas: 9.` e
+- No log do build aparecem as linhas `[banco] Migrations aplicadas: 10.` e
   `[banco] Banco vazio: dados de teste inseridos.`
 - Abra `https://NOME-DO-PROJETO.vercel.app/api/saude`. A resposta certa é
   `{"api":"ok","banco":"ok"}`.
@@ -70,7 +70,8 @@ vê a foto é o administrador, pela própria API, como no computador.
 
 ## 4. Testar
 
-As contas de teste são as mesmas do README (senha `Demo@2026`). Um caminho rápido:
+As contas de teste são as mesmas do README (senha `Demo@2026`), e o acesso rápido da tela Entrar
+também funciona. Um caminho rápido:
 
 1. Sem entrar, busque um animal e faça uma denúncia. Anote o protocolo.
 2. Entre como `admin@example.org` e veja a denúncia.

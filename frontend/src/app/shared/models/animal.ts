@@ -41,8 +41,15 @@ export interface RegistroSaude {
   data: string;
 }
 
+/** Nome, e-mail e telefone do tutor: a API só manda para o próprio tutor e para a administração. */
+export interface DadosTutor {
+  nome: string;
+  email: string;
+  telefone: string | null;
+}
+
 export type Responsavel =
-  | { tipo: 'tutor'; desde: string }
+  | { tipo: 'tutor'; desde: string; tutor?: DadosTutor }
   | {
       tipo: 'instituicao';
       desde: string;
@@ -53,6 +60,11 @@ export type Responsavel =
       email: string | null;
     };
 
+/** Um período do histórico de responsáveis. O nome de um tutor vem nulo para quem não pode vê-lo. */
+export type VinculoHistorico =
+  | { tipo: 'tutor'; inicio: string; fim: string | null; nome: string | null }
+  | { tipo: 'instituicao'; inicio: string; fim: string | null; nome: string; tipoInstituicao: 'ong' | 'clinica' };
+
 export interface AnimalDetalhe extends AnimalResumo {
   caracteristicas: string | null;
   descricao: string | null;
@@ -62,6 +74,8 @@ export interface AnimalDetalhe extends AnimalResumo {
   microchipFinal: string | null;
   historicoSaude: RegistroSaude[];
   responsavel: Responsavel | null;
+  /** Do mais antigo ao atual. O atual é o que não tem data de fim. */
+  historicoResponsaveis?: VinculoHistorico[];
   /** Só vem quando há sessão: o que o usuário logado pode fazer com este animal. */
   permissoes?: { gerenciar: boolean; registrarSaude: boolean };
 }
@@ -82,6 +96,8 @@ export interface DadosAnimal {
   bairro: string | null;
   dataResgate: string | null;
   instituicaoId?: number | null;
+  /** Só o administrador usa: e-mail da conta do tutor responsável. */
+  tutorEmail?: string | null;
 }
 
 export interface AnimalDoResponsavel extends AnimalResumo {

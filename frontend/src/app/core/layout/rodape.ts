@@ -6,7 +6,7 @@ import { Marca } from '../../shared/components/marca';
   selector: 'app-rodape',
   imports: [RouterLink, Marca],
   template: `
-    <footer class="rodape">
+    <footer class="rodape" id="rodape" tabindex="-1">
       <div class="conteiner grade">
         <div class="sobre">
           <app-marca class="clara" />
@@ -18,6 +18,8 @@ import { Marca } from '../../shared/components/marca';
             <li><a routerLink="/animais">Buscar animal</a></li>
             <li><a routerLink="/instituicoes">ONGs e clínicas</a></li>
             <li><a routerLink="/denunciar">Denunciar maus-tratos</a></li>
+            <li><a routerLink="/acessibilidade">Acessibilidade</a></li>
+            <li><a routerLink="/privacidade">Privacidade</a></li>
           </ul>
         </nav>
         <p class="projeto">
@@ -28,6 +30,7 @@ import { Marca } from '../../shared/components/marca';
   `,
   styles: `
     .rodape {
+      --foco: #f2c063;
       background: var(--mata-escura);
       color: #dbe9e1;
       padding-block: 3rem 2.5rem;
@@ -53,6 +56,9 @@ import { Marca } from '../../shared/components/marca';
     a:hover {
       text-decoration: underline;
       color: #fff;
+    }
+    .rodape:focus {
+      outline: none;
     }
     .projeto {
       font-size: 0.9rem;

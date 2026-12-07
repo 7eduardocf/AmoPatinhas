@@ -18,6 +18,11 @@
   --latao: #c58b2a;
   --latao-claro: #f7ecd6;
   --alerta: #a3261d;
+  // Texto sobre o verde de mata (botões e itens ativos)
+  --sobre-mata: #ffffff;
+  // Contorno de foco do teclado: latão escuro, com contraste acima de 3:1 sobre o fundo claro.
+  // Em fundos escuros (rodapé e barra de acessibilidade) o componente troca por um latão claro.
+  --foco: #8a5a00;
 
   --fonte-titulo: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --fonte-texto: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
@@ -129,7 +134,7 @@ img {
 
 // Foco sempre visível para quem navega pelo teclado
 :focus-visible {
-  outline: 3px solid var(--latao);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -191,5 +196,110 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * ALTO CONTRASTE (botão na barra de acessibilidade)
+ * Fundo preto, texto branco, links e item ativo em amarelo, como nos sites do governo.
+ * As regras usam !important de propósito: precisam vencer as cores de cada componente,
+ * inclusive as do Angular Material. Fotos e o mapa continuam com as cores originais.
+ */
+html.alto-contraste {
+  color-scheme: dark;
+  --mata: #ffff00;
+  --mata-escura: #ffffff;
+  --folha: #ffff00;
+  --broto: #000000;
+  --papel: #000000;
+  --grafite: #ffffff;
+  --pedra: #ffffff;
+  --linha: #ffffff;
+  --latao: #ffff00;
+  --latao-claro: #000000;
+  --alerta: #ff9e9e;
+  --sobre-mata: #000000;
+  --foco: #00ffff;
+
+  body {
+    background-color: #000 !important;
+  }
+
+  // Regra geral, com especificidade baixa (:where) para as regras abaixo poderem ajustar os casos
+  // específicos. O fundo fica transparente para não cobrir as bordas de campos e botões: o preto vem do body.
+  :where(body *:not(img, video, .leaflet-tile)) {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #fff !important;
+    border-color: #fff !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  // O que fica por cima do conteúdo (cabeçalho fixo, menus, listas de opções, avisos) precisa de fundo preto
+  :is(
+      .cabecalho,
+      .navegacao.aberta,
+      .mat-mdc-select-panel,
+      .mat-mdc-menu-panel,
+      .mat-mdc-autocomplete-panel,
+      .mdc-snackbar__surface,
+      .mat-mdc-dialog-surface,
+      .leaflet-popup-content-wrapper,
+      .leaflet-popup-tip,
+      .leaflet-bar a
+    ) {
+    background-color: #000 !important;
+  }
+
+  a,
+  a * {
+    color: #ffff00 !important;
+  }
+
+  a {
+    text-decoration: underline !important;
+  }
+
+  // Botões ganham borda, para não sumirem no fundo preto
+  button:not(.mat-mdc-icon-button),
+  .mdc-button,
+  .mat-mdc-button-base:not(.mat-mdc-icon-button),
+  input[type='file'] + label {
+    border: 2px solid #fff !important;
+  }
+
+  // Item ativo, escolhido ou pressionado: fundo amarelo e texto preto
+  [aria-current='page'],
+  [aria-pressed='true'],
+  [aria-checked='true']:not(input),
+  [aria-selected='true'],
+  .mat-button-toggle-checked,
+  .opcao-perfil.escolhida,
+  .mdc-list-item--selected {
+    &,
+    & * {
+      background-color: #ffff00 !important;
+      color: #000 !important;
+    }
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    &,
+    & * {
+      color: #9e9e9e !important;
+    }
+    border-style: dashed !important;
+  }
+
+  // Sublinhado do menu: só no item ativo
+  .navegacao ul a {
+    border-bottom-color: transparent !important;
+  }
+
+  :focus-visible {
+    outline: 3px solid #00ffff !important;
+    outline-offset: 2px;
   }
 }

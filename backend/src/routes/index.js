@@ -18,6 +18,18 @@ const limiteLogin = limitarTentativas({
   janelaMs: 15 * 60 * 1000,
   mensagem: 'Muitas tentativas de login. Aguarde alguns minutos e tente de novo.',
 });
+// Na apresentação a troca de conta é frequente: limite próprio, mais folgado que o do login
+const limiteDemonstracao = limitarTentativas({
+  maximo: 60,
+  janelaMs: 15 * 60 * 1000,
+  mensagem: 'Muitas trocas de conta seguidas. Aguarde alguns minutos.',
+});
+// A consulta pública de protocolo mostra só o andamento, mas também tem limite contra varreduras
+const limiteConsultaProtocolo = limitarTentativas({
+  maximo: 30,
+  janelaMs: 15 * 60 * 1000,
+  mensagem: 'Muitas consultas seguidas. Aguarde alguns minutos e tente de novo.',
+});
 const limiteDenuncias = limitarTentativas({
   maximo: 10,
   janelaMs: 60 * 60 * 1000,
@@ -36,6 +48,14 @@ router.post('/auth/login', limiteLogin, validar(esquemas.login, 'body'), auth.en
 router.post('/auth/logout', auth.sair);
 // Sem sessão, responde { usuario: null } (o site consulta isso toda vez que abre)
 router.get('/auth/eu', autenticarOpcional, auth.eu);
+// Entrada rápida nas contas de demonstração (só com DADOS_DEMONSTRATIVOS=true no .env)
+router.get('/auth/demonstracao', auth.contasDemonstracao);
+router.post(
+  '/auth/demonstracao',
+  limiteDemonstracao,
+  validar(esquemas.entradaDemonstracao, 'body'),
+  auth.entrarDemonstracao,
+);
 
 // Adoção
 router.post('/adocoes', autenticar, validar(esquemas.solicitarAdocao, 'body'), gestao.solicitarAdocao);
@@ -63,7 +83,12 @@ router.post(
   validar(esquemas.denuncia, 'body'),
   gestao.registrarDenuncia,
 );
-router.get('/denuncias/protocolo/:protocolo', validar(esquemas.protocolo, 'params'), gestao.consultarDenuncia);
+router.get(
+  '/denuncias/protocolo/:protocolo',
+  limiteConsultaProtocolo,
+  validar(esquemas.protocolo, 'params'),
+  gestao.consultarDenuncia,
+);
 
 // Instituição do usuário logado
 router.get('/minha-instituicao', autenticar, exigirPerfil('ong', 'clinica'), gestao.minhaInstituicao);

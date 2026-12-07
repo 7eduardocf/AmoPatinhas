@@ -32,7 +32,8 @@ import { RouterLink } from '@angular/router';
 
       <h2>Quem vê o quê</h2>
       <ul>
-        <li>O público vê os dados dos animais e das instituições aprovadas. Dados pessoais de tutores não aparecem no site.</li>
+        <li>O público vê os dados dos animais e das instituições aprovadas. Dados pessoais de tutores não aparecem para o público.</li>
+        <li>Na ficha do animal, o nome, o e-mail e o telefone do tutor aparecem só para o próprio tutor e para a administração.</li>
         <li>O número completo do microchip não é exibido; a busca por microchip exige o número inteiro.</li>
         <li>Ao pedir uma adoção, o seu nome, e-mail e telefone ficam visíveis para a ONG responsável pelo animal.</li>
         <li>Denúncias e seus anexos só são vistos pela administração. Quem denunciou acompanha apenas o status, pelo protocolo.</li>

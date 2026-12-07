@@ -1,17 +1,18 @@
 /**
  * DADOS FICTÍCIOS PARA DEMONSTRAÇÃO E TESTES.
  *
- * Nenhum animal, instituição ou pessoa deste arquivo existe. Os nomes das
- * instituições contêm "Exemplo", os e-mails usam o domínio reservado example.org
- * e os microchips começam com 999, faixa reservada a transponders de teste
- * (ISO 11784). Com DADOS_DEMONSTRATIVOS=true no .env, a API avisa o front-end,
- * que exibe o aviso "Dados demonstrativos" nas telas.
+ * Nenhum animal, instituição ou pessoa deste arquivo existe. Os nomes foram
+ * inventados, os telefones são (92) 90000-xxxx, os e-mails usam o domínio
+ * reservado example.org e os microchips começam com 999, faixa reservada a
+ * transponders de teste (ISO 11784). Com DADOS_DEMONSTRATIVOS=true no .env, a API
+ * avisa o front-end, que exibe o aviso "Dados demonstrativos" nas telas e libera
+ * a entrada rápida nestas contas (tela Entrar).
  *
  * Contas de demonstração (todas com a senha Demo@2026):
  *   admin@example.org         administrador
- *   ong@example.org           Abrigo Exemplo Rio Negro
- *   ong2@example.org          ONG Exemplo Patas do Tarumã
- *   clinica@example.org       Clínica Veterinária Exemplo Adrianópolis
+ *   ong@example.org           Abrigo Rio Negro
+ *   ong2@example.org          ONG Patas do Tarumã
+ *   clinica@example.org       Clínica Veterinária Adrianópolis
  *   tutor1@example.org        tutor (dono do Pipoca, que está perdido)
  *   tutor2@example.org        tutora
  *   ong.nova@example.org      ONG aguardando aprovação do administrador
@@ -25,49 +26,49 @@ const SENHA_DEMO = 'Demo@2026';
 
 const instituicoes = [
   {
-    id: 1, tipo: 'ong', nome: 'Abrigo Exemplo Rio Negro', bairro: 'Compensa',
+    id: 1, tipo: 'ong', nome: 'Abrigo Rio Negro', bairro: 'Compensa',
     descricao: 'Acolhe cães e gatos resgatados na Zona Oeste e organiza feiras de adoção.',
     servicos: 'Resgate; Adoção; Lar temporário', horario: 'Segunda a sábado, das 8h às 17h',
     telefone: '(92) 90000-0001', email: 'contato.rionegro@example.org',
   },
   {
-    id: 2, tipo: 'ong', nome: 'ONG Exemplo Patas do Tarumã', bairro: 'Tarumã',
+    id: 2, tipo: 'ong', nome: 'ONG Patas do Tarumã', bairro: 'Tarumã',
     descricao: 'Resgata animais em situação de rua e mantém mutirões de castração.',
     servicos: 'Resgate; Castração; Educação', horario: 'Terça a sábado, das 9h às 16h',
     telefone: '(92) 90000-0002', email: 'contato.taruma@example.org',
   },
   {
-    id: 3, tipo: 'ong', nome: 'Coletivo Exemplo Zona Leste', bairro: 'São José Operário',
+    id: 3, tipo: 'ong', nome: 'Coletivo Amigos da Zona Leste', bairro: 'São José Operário',
     descricao: 'Grupo de voluntários que atua com adoção e campanhas de vacinação.',
     servicos: 'Adoção; Campanhas de vacinação', horario: 'Sábados, das 8h às 12h',
     telefone: '(92) 90000-0003', email: 'contato.zonaleste@example.org',
   },
   {
-    id: 4, tipo: 'ong', nome: 'Lar Temporário Exemplo Flores', bairro: 'Flores',
+    id: 4, tipo: 'ong', nome: 'Lar Temporário Flores', bairro: 'Flores',
     descricao: 'Rede de lares temporários para filhotes e animais em recuperação.',
     servicos: 'Lar temporário; Adoção', horario: 'Atendimento com agendamento',
     telefone: '(92) 90000-0004', email: 'contato.flores@example.org',
   },
   {
-    id: 5, tipo: 'clinica', nome: 'Clínica Veterinária Exemplo Adrianópolis', bairro: 'Adrianópolis',
+    id: 5, tipo: 'clinica', nome: 'Clínica Veterinária Adrianópolis', bairro: 'Adrianópolis',
     descricao: 'Clínica geral para cães e gatos.',
     servicos: 'Consultas; Vacinação; Castração', horario: 'Segunda a sexta, das 8h às 18h',
-    endereco: 'Rua Exemplo, 100', telefone: '(92) 90000-0005', email: 'clinica.adrianopolis@example.org',
+    telefone: '(92) 90000-0005', email: 'clinica.adrianopolis@example.org',
   },
   {
-    id: 6, tipo: 'clinica', nome: 'Hospital Veterinário Exemplo Cidade Nova', bairro: 'Cidade Nova',
+    id: 6, tipo: 'clinica', nome: 'Hospital Veterinário Cidade Nova', bairro: 'Cidade Nova',
     descricao: 'Atendimento de urgência, cirurgias e internação.',
     servicos: 'Atendimento 24 horas; Cirurgias; Internação', horario: 'Todos os dias, 24 horas',
-    endereco: 'Avenida Exemplo, 2000', telefone: '(92) 90000-0006', email: 'hospital.cidadenova@example.org',
+    telefone: '(92) 90000-0006', email: 'hospital.cidadenova@example.org',
   },
   {
-    id: 7, tipo: 'clinica', nome: 'Consultório Veterinário Exemplo Parque 10', bairro: 'Parque 10 de Novembro',
+    id: 7, tipo: 'clinica', nome: 'Consultório Veterinário Parque 10', bairro: 'Parque 10 de Novembro',
     descricao: 'Consultório de atendimento clínico e exames.',
     servicos: 'Consultas; Exames; Vacinação', horario: 'Segunda a sábado, das 8h às 14h',
-    endereco: 'Travessa Exemplo, 10', telefone: '(92) 90000-0007', email: 'consultorio.parque10@example.org',
+    telefone: '(92) 90000-0007', email: 'consultorio.parque10@example.org',
   },
   {
-    id: 8, tipo: 'ong', nome: 'ONG Exemplo Ponta Negra', bairro: 'Ponta Negra',
+    id: 8, tipo: 'ong', nome: 'ONG Ponta Negra', bairro: 'Ponta Negra',
     descricao: 'Cadastro novo, aguardando a aprovação do administrador.',
     servicos: 'Resgate; Adoção', horario: 'Sábados, das 9h às 13h',
     telefone: '(92) 90000-0008', email: 'contato.pontanegra@example.org',
@@ -78,10 +79,10 @@ const usuarios = [
   { id: 1, nome: 'Tutor Demonstrativo 1', email: 'tutor1@example.org', perfil: 'tutor', telefone: '(92) 90000-1001' },
   { id: 2, nome: 'Tutora Demonstrativa 2', email: 'tutor2@example.org', perfil: 'tutor', telefone: '(92) 90000-1002' },
   { id: 3, nome: 'Administração AmoPatinhas', email: 'admin@example.org', perfil: 'admin' },
-  { id: 4, nome: 'Equipe do Abrigo Exemplo', email: 'ong@example.org', perfil: 'ong' },
+  { id: 4, nome: 'Equipe do Abrigo Rio Negro', email: 'ong@example.org', perfil: 'ong' },
   { id: 5, nome: 'Equipe da Patas do Tarumã', email: 'ong2@example.org', perfil: 'ong' },
-  { id: 6, nome: 'Clínica Exemplo Adrianópolis', email: 'clinica@example.org', perfil: 'clinica' },
-  { id: 7, nome: 'ONG Nova Exemplo', email: 'ong.nova@example.org', perfil: 'ong' },
+  { id: 6, nome: 'Equipe da Clínica Adrianópolis', email: 'clinica@example.org', perfil: 'clinica' },
+  { id: 7, nome: 'Equipe da ONG Ponta Negra', email: 'ong.nova@example.org', perfil: 'ong' },
 ];
 
 // Posição aproximada no centro de cada bairro, para o mapa (as instituições são fictícias)
@@ -201,14 +202,15 @@ const solicitacoes = [
   { animal_id: 13, usuario_id: 1, status: 'aprovada', mensagem: 'Quero adotar o Caju.', analisado_por: 4 },
 ];
 
+// Protocolos em ordem de cadastro, no mesmo padrão do código dos animais (AP-2026-0001)
 const denuncias = [
-  { protocolo: 'DEN-2026-K7M4QX', categoria: 'abandono', descricao: 'Filhotes deixados em uma caixa perto da parada de ônibus.', data_ocorrencia: '2026-10-18', local_referencia: 'Avenida Exemplo, perto da parada', bairro: 'Cidade Nova', status: 'registrada', anonima: true },
-  { protocolo: 'DEN-2026-P2W8HZ', categoria: 'maus_tratos', descricao: 'Cachorro preso em corrente curta, sem água, há vários dias.', data_ocorrencia: '2026-10-15', local_referencia: 'Rua Exemplo, casa de muro azul', bairro: 'Compensa', contato_retorno: 'vizinho.exemplo@example.org', status: 'em_analise', anonima: false },
-  { protocolo: 'DEN-2026-R5T9NB', categoria: 'situacao_risco', descricao: 'Gato preso no telhado de um galpão abandonado.', data_ocorrencia: '2026-10-02', local_referencia: 'Galpão na Rua Exemplo', bairro: 'Flores', status: 'encerrada', anonima: true },
+  { protocolo: 'DEN-2026-0001', categoria: 'situacao_risco', descricao: 'Gato preso no telhado de um galpão abandonado.', data_ocorrencia: '2026-10-02', local_referencia: 'Galpão abandonado perto do igarapé', bairro: 'Flores', status: 'encerrada', anonima: true },
+  { protocolo: 'DEN-2026-0002', categoria: 'maus_tratos', descricao: 'Cachorro preso em corrente curta, sem água, há vários dias.', data_ocorrencia: '2026-10-15', local_referencia: 'Casa de muro azul, perto da escola do bairro', bairro: 'Compensa', contato_retorno: 'vizinho@example.org', status: 'em_analise', anonima: false },
+  { protocolo: 'DEN-2026-0003', categoria: 'abandono', descricao: 'Filhotes deixados em uma caixa perto da parada de ônibus.', data_ocorrencia: '2026-10-18', local_referencia: 'Parada de ônibus perto do terminal', bairro: 'Cidade Nova', status: 'registrada', anonima: true },
 ];
 
 const avisos = [
-  { animal_id: 17, local_referencia: 'Praça perto do Parque dos Bilhares', data_avistamento: '2026-10-20', mensagem: 'Vi um shih-tzu com coleira vermelha andando sozinho por volta das 18h.', contato: 'leitor.exemplo@example.org' },
+  { animal_id: 17, local_referencia: 'Praça perto do Parque dos Bilhares', data_avistamento: '2026-10-20', mensagem: 'Vi um shih-tzu com coleira vermelha andando sozinho por volta das 18h.', contato: 'leitor@example.org' },
 ];
 
 exports.seed = async function (knex) {

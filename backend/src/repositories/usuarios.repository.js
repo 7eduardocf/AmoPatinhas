@@ -68,4 +68,12 @@ function definirAtivo(id, ativo) {
   return db('usuarios').where({ id }).update({ ativo, atualizado_em: db.fn.now() });
 }
 
-module.exports = { buscarPorEmail, buscarSessao, existe, criarComInstituicao, listar, definirAtivo };
+/** Contas pelo e-mail, com a instituição que administram (usado na entrada rápida de demonstração). */
+function listarPorEmails(emails) {
+  return db('usuarios as u')
+    .leftJoin('instituicoes as i', 'i.usuario_id', 'u.id')
+    .select('u.id', 'u.nome', 'u.email', 'u.perfil', 'u.ativo', 'i.nome as instituicao_nome')
+    .whereIn('u.email', emails);
+}
+
+module.exports = { buscarPorEmail, buscarSessao, existe, criarComInstituicao, listar, definirAtivo, listarPorEmails };

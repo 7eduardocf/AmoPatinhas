@@ -62,13 +62,15 @@
         <div class="duas-colunas">
           <mat-form-field appearance="outline">
             <mat-label>Senha</mat-label>
-            <input matInput type="password" formControlName="senha" autocomplete="new-password" />
+            <input matInput #campoSenha type="password" formControlName="senha" autocomplete="new-password" />
+            <app-ver-senha matSuffix [campo]="campoSenha" />
             <mat-hint>Pelo menos 8 caracteres, com letras e números.</mat-hint>
             <mat-error>Use pelo menos 8 caracteres, com letras e números.</mat-error>
           </mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Repita a senha</mat-label>
-            <input matInput type="password" formControlName="confirmacao" autocomplete="new-password" />
+            <input matInput #campoConfirmacao type="password" formControlName="confirmacao" autocomplete="new-password" />
+            <app-ver-senha matSuffix [campo]="campoConfirmacao" rotulo="Mostrar a senha repetida" />
             <mat-error>Repita a senha.</mat-error>
           </mat-form-field>
         </div>
@@ -99,7 +101,8 @@
       }
 
       <mat-checkbox formControlName="aceiteTermos" class="aceite">
-        Li e aceito os <a routerLink="/privacidade" target="_blank">termos de uso e a política de privacidade</a> *
+        Li e aceito os
+        <a routerLink="/privacidade" target="_blank">termos de uso e a política de privacidade (abre em nova aba)</a> *
       </mat-checkbox>
       @if (formulario.controls.aceiteTermos.invalid && formulario.controls.aceiteTermos.touched) {
         <p class="erro-campo" role="alert">É preciso aceitar os termos para criar a conta.</p>

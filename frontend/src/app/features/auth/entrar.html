@@ -19,7 +19,8 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Senha</mat-label>
-        <input matInput type="password" formControlName="senha" autocomplete="current-password" />
+        <input matInput #campoSenha type="password" formControlName="senha" autocomplete="current-password" />
+        <app-ver-senha matSuffix [campo]="campoSenha" />
         <mat-error>Informe a sua senha.</mat-error>
       </mat-form-field>
 
@@ -38,5 +39,35 @@
     <p class="nota-auth">
       Esqueceu a senha? Fale com a administração do AmoPatinhas para criar uma nova.
     </p>
+
+    @if (contasDemonstracao().length) {
+      <section class="acesso-rapido" aria-labelledby="titulo-acesso-rapido">
+        <h2 id="titulo-acesso-rapido">Acesso rápido de demonstração</h2>
+        <p class="nota-auth">
+          Entre direto numa das contas fictícias, sem digitar e-mail e senha. Esta parte só aparece enquanto o
+          sistema usa os dados de demonstração.
+        </p>
+        @if (erroDemonstracao()) {
+          <p class="aviso-erro" role="alert">{{ erroDemonstracao() }}</p>
+        }
+        <ul class="contas-demo">
+          @for (conta of contasDemonstracao(); track conta.conta) {
+            <li>
+              <button type="button" class="conta-demo" [disabled]="enviando()" (click)="entrarComo(conta.conta)">
+                <mat-icon [svgIcon]="icone(conta.perfil)" aria-hidden="true" />
+                <span class="texto-conta">
+                  <span class="perfil-conta">{{ conta.perfil | rotulo: 'perfil' }}</span>
+                  <strong>{{ conta.instituicao ?? conta.nome }}</strong>
+                  <span>{{ conta.descricao }}</span>
+                  @if (!conta.ativo) {
+                    <span class="conta-desativada">Conta desativada pela administração</span>
+                  }
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    }
   </div>
 </div>

@@ -22,6 +22,23 @@ describe('App (estrutura da página)', () => {
     expect(html.querySelector('main#conteudo')).toBeTruthy();
   });
 
+  it('tem a barra de acessibilidade com tamanho do texto, contraste e Libras', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const grupo = (fixture.nativeElement as HTMLElement).querySelector('[aria-label="Recursos de acessibilidade"]');
+    const rotulos = Array.from(grupo?.querySelectorAll('button') ?? []).map(
+      (botao) => botao.getAttribute('aria-label') ?? botao.textContent?.trim(),
+    );
+
+    expect(rotulos).toEqual([
+      'Diminuir o tamanho do texto',
+      'Voltar o texto ao tamanho padrão',
+      'Aumentar o tamanho do texto',
+      'Alto contraste',
+      'Libras',
+    ]);
+  });
+
   it('exibe o menu principal com os links de navegação', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

@@ -122,7 +122,7 @@
           <h2 id="titulo-identificacao">Identificação</h2>
           <dl class="lista-dados">
             <div>
-              <dt>Código no AmoPatinhas</dt>
+              <dt>Código de identificação (ID)</dt>
               <dd class="codigo-gravado">{{ animal.codigo }}</dd>
             </div>
             <div>
@@ -137,7 +137,10 @@
               </dd>
             </div>
           </dl>
-          <p class="nota">Por privacidade, o número completo do microchip não aparece nesta página.</p>
+          <p class="nota">
+            O código é gerado pelo sistema na ordem de cadastro (AP-2026-0001, AP-2026-0002…). Por privacidade, o
+            número completo do microchip não aparece nesta página.
+          </p>
         </section>
 
         <section aria-labelledby="titulo-saude">
@@ -228,15 +231,69 @@
               </div>
             </div>
           } @else if (responsavel && responsavel.tipo === 'tutor') {
-            <p class="responsavel tutor">
-              <mat-icon svgIcon="lock" aria-hidden="true" />
-              <span>
-                Este animal tem tutor desde {{ responsavel.desde | dataBr }}. Os dados pessoais do tutor
-                são protegidos e não aparecem para o público.
-              </span>
-            </p>
+            @if (responsavel.tutor; as tutor) {
+              <div class="responsavel">
+                <mat-icon svgIcon="person" aria-hidden="true" />
+                <div>
+                  <strong>{{ tutor.nome }}</strong>
+                  <span>Tutor responsável</span>
+                  <span class="texto-apoio">Responsável desde {{ responsavel.desde | dataBr }}</span>
+                  <p class="contatos">
+                    @if (tutor.telefone) {
+                      <a [href]="'tel:' + tutor.telefone">
+                        <mat-icon svgIcon="call" aria-hidden="true" />
+                        {{ tutor.telefone }}
+                      </a>
+                    }
+                    <a [href]="'mailto:' + tutor.email">
+                      <mat-icon svgIcon="mail" aria-hidden="true" />
+                      {{ tutor.email }}
+                    </a>
+                  </p>
+                  <p class="nota-privada">
+                    <mat-icon svgIcon="lock" aria-hidden="true" />
+                    Dados pessoais: aparecem só para o próprio tutor e para a administração.
+                  </p>
+                </div>
+              </div>
+            } @else {
+              <p class="responsavel tutor">
+                <mat-icon svgIcon="lock" aria-hidden="true" />
+                <span>
+                  Este animal tem tutor desde {{ responsavel.desde | dataBr }}. Os dados pessoais do tutor
+                  são protegidos e não aparecem para o público.
+                </span>
+              </p>
+            }
           } @else {
             <p class="texto-apoio">Nenhum responsável registrado.</p>
+          }
+
+          @if (animal.historicoResponsaveis && animal.historicoResponsaveis.length > 1) {
+            <h3 class="titulo-historico">
+              <mat-icon svgIcon="history" aria-hidden="true" />
+              Histórico de responsáveis
+            </h3>
+            <ol class="historico-responsaveis">
+              @for (vinculo of animal.historicoResponsaveis; track $index) {
+                <li [class.atual]="!vinculo.fim">
+                  @if (vinculo.tipo === 'instituicao') {
+                    <strong>{{ vinculo.nome }}</strong>
+                    <span>{{ vinculo.tipoInstituicao | rotulo: 'instituicao' }}</span>
+                  } @else {
+                    <strong>{{ vinculo.nome ?? 'Tutor' }}</strong>
+                    <span>{{ vinculo.nome ? 'Tutor' : 'Dados pessoais protegidos' }}</span>
+                  }
+                  <span class="texto-apoio">
+                    @if (vinculo.fim) {
+                      De {{ vinculo.inicio | dataBr }} a {{ vinculo.fim | dataBr }}
+                    } @else {
+                      Desde {{ vinculo.inicio | dataBr }} (atual)
+                    }
+                  </span>
+                </li>
+              }
+            </ol>
           }
         </section>
       </div>

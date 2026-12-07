@@ -96,6 +96,30 @@ describe('Cadastro de animais e saúde', () => {
     expect(resposta.body.animal.vacinado).toBe(true);
   });
 
+  test('o administrador cadastra o animal de um tutor pelo e-mail da conta', async () => {
+    const admin = await entrar('admin@example.org');
+    const semTutor = await admin.post('/api/animais').send({ especie: 'gato', sexo: 'femea', situacao: 'com_tutor' });
+    expect(semTutor.status).toBe(400);
+    const contaDeOng = await admin
+      .post('/api/animais')
+      .send({ especie: 'gato', sexo: 'femea', situacao: 'com_tutor', tutorEmail: 'ong@example.org' });
+    expect(contaDeOng.status).toBe(400);
+    const situacaoErrada = await admin
+      .post('/api/animais')
+      .send({ especie: 'gato', sexo: 'femea', situacao: 'disponivel', tutorEmail: 'tutor2@example.org' });
+    expect(situacaoErrada.status).toBe(400);
+
+    const resposta = await admin
+      .post('/api/animais')
+      .send({ nome: 'Brisa', especie: 'gato', sexo: 'femea', situacao: 'com_tutor', tutorEmail: 'tutor2@example.org' });
+    expect(resposta.status).toBe(201);
+    expect(resposta.body.animal.responsavel).toMatchObject({ tipo: 'tutor', tutor: { email: 'tutor2@example.org' } });
+
+    const tutora = await entrar('tutor2@example.org');
+    const meus = await tutora.get('/api/animais/meus');
+    expect(meus.body.itens.map((animal) => animal.codigo)).toContain(resposta.body.animal.codigo);
+  });
+
   test('tutor não pode colocar o animal dele como "disponível" e clínica não cadastra animais', async () => {
     const tutor = await entrar('tutor1@example.org');
     expect((await tutor.post('/api/animais').send({ especie: 'cachorro', sexo: 'macho', situacao: 'disponivel' })).status).toBe(400);
@@ -138,6 +162,73 @@ describe('Adoção', () => {
   });
 });
 
+describe('Dados do tutor na ficha do animal', () => {
+  test('o público vê que o animal tem tutor, mas não os dados pessoais', async () => {
+    const resposta = await request(app).get('/api/animais/AP-2026-0017');
+    expect(resposta.body.animal.responsavel).toEqual({ tipo: 'tutor', desde: '2019-10-01' });
+    expect(JSON.stringify(resposta.body)).not.toContain('tutor1@example.org');
+  });
+
+  test('só o próprio tutor e a administração veem nome, e-mail e telefone', async () => {
+    const tutor = await entrar('tutor1@example.org');
+    const ficha = await tutor.get('/api/animais/AP-2026-0017');
+    expect(ficha.body.animal.responsavel.tutor).toEqual({
+      nome: 'Tutor Demonstrativo 1',
+      email: 'tutor1@example.org',
+      telefone: '(92) 90000-1001',
+    });
+
+    const outraTutora = await entrar('tutor2@example.org');
+    expect((await outraTutora.get('/api/animais/AP-2026-0017')).body.animal.responsavel.tutor).toBeUndefined();
+    const ong = await entrar('ong@example.org');
+    expect((await ong.get('/api/animais/AP-2026-0017')).body.animal.responsavel.tutor).toBeUndefined();
+
+    const admin = await entrar('admin@example.org');
+    expect((await admin.get('/api/animais/AP-2026-0017')).body.animal.responsavel.tutor.email).toBe('tutor1@example.org');
+  });
+
+  test('o histórico de responsáveis mostra a ONG e esconde o nome do tutor do público', async () => {
+    const publico = await request(app).get('/api/animais/AP-2026-0013');
+    expect(publico.body.animal.historicoResponsaveis).toEqual([
+      { tipo: 'instituicao', inicio: '2026-02-14', fim: '2026-08-09', nome: 'Lar Temporário Flores', tipoInstituicao: 'ong' },
+      { tipo: 'tutor', inicio: '2026-08-09', fim: null, nome: null },
+    ]);
+
+    const admin = await entrar('admin@example.org');
+    const comNome = await admin.get('/api/animais/AP-2026-0013');
+    expect(comNome.body.animal.historicoResponsaveis[1].nome).toBe('Tutor Demonstrativo 1');
+  });
+});
+
+describe('Entrada rápida de demonstração', () => {
+  test('lista as contas do seed sem mostrar e-mails', async () => {
+    const resposta = await request(app).get('/api/auth/demonstracao');
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.ativa).toBe(true);
+    expect(resposta.body.contas.map((conta) => conta.conta)).toEqual([
+      'admin', 'ong', 'ong2', 'clinica', 'tutor1', 'tutor2', 'ong.nova',
+    ]);
+    expect(JSON.stringify(resposta.body)).not.toContain('@example.org');
+  });
+
+  test('entra numa conta com um clique, sem senha', async () => {
+    const agente = request.agent(app);
+    const resposta = await agente.post('/api/auth/demonstracao').send({ conta: 'clinica' });
+    expect(resposta.status).toBe(200);
+    expect(resposta.headers['set-cookie'][0]).toMatch(/HttpOnly/);
+    expect(resposta.body.usuario).toMatchObject({
+      perfil: 'clinica',
+      instituicao: { nome: 'Clínica Veterinária Adrianópolis', aprovada: true },
+    });
+    expect((await agente.get('/api/auth/eu')).body.usuario.email).toBe('clinica@example.org');
+  });
+
+  test('conta que não é de demonstração responde 404', async () => {
+    const resposta = await request(app).post('/api/auth/demonstracao').send({ conta: 'pessoa.teste' });
+    expect(resposta.status).toBe(404);
+  });
+});
+
 describe('Avisos de animal perdido', () => {
   test('qualquer pessoa avisa e o tutor recebe', async () => {
     const envio = await request(app).post('/api/animais/AP-2026-0017/avisos').send({ localReferencia: 'Perto da praça do bairro' });
@@ -164,7 +255,26 @@ describe('Denúncias', () => {
       .attach('foto', PNG, 'evidencia.png');
     expect(resposta.status).toBe(201);
     protocolo = resposta.body.protocolo;
-    expect(protocolo).toMatch(/^DEN-\d{4}-[A-Z0-9]{6}$/);
+    expect(protocolo).toMatch(/^DEN-\d{4}-\d{4}$/);
+  });
+
+  test('o protocolo segue a ordem de cadastro, como o código dos animais', async () => {
+    const resposta = await request(app).post('/api/denuncias').send({
+      categoria: 'maus_tratos',
+      descricao: 'Gato preso em uma gaiola pequena, sem comida, na varanda.',
+      localReferencia: 'Rua de teste, casa amarela',
+      anonima: true,
+    });
+    expect(resposta.status).toBe(201);
+    const [, anoAnterior, numeroAnterior] = protocolo.split('-');
+    const [, ano, numero] = resposta.body.protocolo.split('-');
+    expect(ano).toBe(anoAnterior);
+    expect(Number(numero)).toBe(Number(numeroAnterior) + 1);
+  });
+
+  test('protocolos no formato antigo, de 6 caracteres, continuam aceitos na consulta', async () => {
+    expect((await request(app).get('/api/denuncias/protocolo/DEN-2026-K7M4QX')).status).toBe(404);
+    expect((await request(app).get('/api/denuncias/protocolo/DEN-26-1')).status).toBe(400);
   });
 
   test('a consulta pública pelo protocolo mostra só o andamento', async () => {
@@ -205,6 +315,7 @@ describe('Administração', () => {
     expect((await admin.patch('/api/admin/usuarios/2/ativo').send({ ativo: false })).status).toBe(200);
     const login = await request(app).post('/api/auth/login').send({ email: 'tutor2@example.org', senha: SENHA });
     expect(login.status).toBe(403);
+    expect((await request(app).post('/api/auth/demonstracao').send({ conta: 'tutor2' })).status).toBe(403);
     expect((await admin.patch('/api/admin/usuarios/3/ativo').send({ ativo: false })).status).toBe(400);
   });
 

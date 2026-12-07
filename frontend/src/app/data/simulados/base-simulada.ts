@@ -8,20 +8,20 @@ import { Instituicao } from '../../shared/models/instituicao';
 
 export const INSTITUICOES_SIMULADAS: Instituicao[] = [
   {
-    id: 1, tipo: 'ong', nome: 'Abrigo Exemplo Rio Negro', bairro: 'Compensa', endereco: null,
+    id: 1, tipo: 'ong', nome: 'Abrigo Rio Negro', bairro: 'Compensa', endereco: null,
     descricao: 'Acolhe cães e gatos resgatados na Zona Oeste e organiza feiras de adoção.',
     servicos: ['Resgate', 'Adoção', 'Lar temporário'], horario: 'Segunda a sábado, das 8h às 17h',
     telefone: '(92) 90000-0001', email: 'contato.rionegro@example.org', site: null, animaisSobCuidado: 3,
   },
   {
-    id: 2, tipo: 'ong', nome: 'ONG Exemplo Patas do Tarumã', bairro: 'Tarumã', endereco: null,
+    id: 2, tipo: 'ong', nome: 'ONG Patas do Tarumã', bairro: 'Tarumã', endereco: null,
     descricao: 'Resgata animais em situação de rua e mantém mutirões de castração.',
     servicos: ['Resgate', 'Castração', 'Educação'], horario: 'Terça a sábado, das 9h às 16h',
     telefone: '(92) 90000-0002', email: 'contato.taruma@example.org', site: null, animaisSobCuidado: 2,
   },
   {
-    id: 5, tipo: 'clinica', nome: 'Clínica Veterinária Exemplo Adrianópolis', bairro: 'Adrianópolis',
-    endereco: 'Rua Exemplo, 100', descricao: 'Clínica geral para cães e gatos.',
+    id: 5, tipo: 'clinica', nome: 'Clínica Veterinária Adrianópolis', bairro: 'Adrianópolis',
+    endereco: null, descricao: 'Clínica geral para cães e gatos.',
     servicos: ['Consultas', 'Vacinação', 'Castração'], horario: 'Segunda a sexta, das 8h às 18h',
     telefone: '(92) 90000-0005', email: 'clinica.adrianopolis@example.org', site: null, animaisSobCuidado: 0,
   },
@@ -32,12 +32,13 @@ function animal(dados: Partial<AnimalDetalhe> & Pick<AnimalDetalhe, 'codigo' | '
     nome: null, raca: null, sexo: 'desconhecido', idadeEstimadaMeses: null, porte: null, cor: null,
     bairro: null, fotoUrl: null, castrado: false, vacinado: false, caracteristicas: null, descricao: null,
     dataResgate: null, possuiMicrochip: false, microchipFinal: null, historicoSaude: [], responsavel: null,
+    historicoResponsaveis: [],
     ...dados,
   };
 }
 
 const ABRIGO = {
-  tipo: 'instituicao' as const, desde: '2026-03-12', nome: 'Abrigo Exemplo Rio Negro',
+  tipo: 'instituicao' as const, desde: '2026-03-12', nome: 'Abrigo Rio Negro',
   tipoInstituicao: 'ong' as const, bairro: 'Compensa', telefone: '(92) 90000-0001',
   email: 'contato.rionegro@example.org',
 };
@@ -76,6 +77,10 @@ export const ANIMAIS_SIMULADOS: AnimalDetalhe[] = [
     codigo: 'AP-2026-0013', nome: 'Caju', especie: 'cachorro', sexo: 'macho', idadeEstimadaMeses: 26,
     porte: 'medio', situacao: 'adotado', bairro: 'Flores', castrado: true, vacinado: true,
     possuiMicrochip: true, microchipFinal: '0013', responsavel: { tipo: 'tutor', desde: '2026-08-09' },
+    historicoResponsaveis: [
+      { tipo: 'instituicao', inicio: '2026-02-14', fim: '2026-08-09', nome: 'Lar Temporário Flores', tipoInstituicao: 'ong' },
+      { tipo: 'tutor', inicio: '2026-08-09', fim: null, nome: null },
+    ],
   }),
 ];
 

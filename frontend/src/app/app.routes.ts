@@ -74,6 +74,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/privacidade').then((m) => m.Privacidade),
   },
   {
+    path: 'acessibilidade',
+    title: 'Acessibilidade | AmoPatinhas',
+    loadComponent: () => import('./features/legal/acessibilidade').then((m) => m.Acessibilidade),
+  },
+  {
     path: 'painel',
     canActivate: [exigirLogin],
     loadComponent: () => import('./features/painel/painel-layout').then((m) => m.PainelLayout),

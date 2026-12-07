@@ -70,7 +70,8 @@ async function buscarPorCodigo(codigo) {
 
   if (!animal) return null;
 
-  const [registrosSaude, vinculoAtual] = await Promise.all([
+  // Os dados do tutor vêm junto, mas o serviço só os repassa a quem pode vê-los (LGPD)
+  const [registrosSaude, vinculos] = await Promise.all([
     db('registros_saude')
       .select('tipo', 'descricao', 'data')
       .where('animal_id', animal.id)
@@ -78,9 +79,12 @@ async function buscarPorCodigo(codigo) {
       .orderBy('id', 'desc'),
     db('vinculos_responsavel as v')
       .leftJoin('instituicoes as i', 'i.id', 'v.instituicao_id')
+      .leftJoin('usuarios as u', 'u.id', 'v.usuario_id')
       .select(
+        'v.id',
         'v.tipo',
         'v.inicio',
+        'v.fim',
         'v.usuario_id',
         'v.instituicao_id',
         'i.nome as instituicao_nome',
@@ -88,14 +92,19 @@ async function buscarPorCodigo(codigo) {
         'i.bairro as instituicao_bairro',
         'i.telefone as instituicao_telefone',
         'i.email as instituicao_email',
+        'u.nome as tutor_nome',
+        'u.email as tutor_email',
+        'u.telefone as tutor_telefone',
       )
       .where('v.animal_id', animal.id)
-      .whereNull('v.fim')
-      .orderBy('v.inicio', 'desc')
-      .first(),
+      .orderBy('v.inicio', 'asc')
+      .orderBy('v.id', 'asc'),
   ]);
 
-  return { animal, registrosSaude, vinculoAtual: vinculoAtual || null };
+  // O responsável atual é o vínculo sem data de fim (o mais recente, se houver mais de um)
+  const vinculoAtual = vinculos.filter((vinculo) => !vinculo.fim).at(-1) ?? null;
+
+  return { animal, registrosSaude, vinculoAtual, historicoVinculos: vinculos };
 }
 
 module.exports = { listar, buscarPorCodigo };

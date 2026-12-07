@@ -1,12 +1,28 @@
 const db = require('../db/conexao');
 
-async function criar(dados) {
-  const [id] = await db('denuncias').insert(dados);
-  return id;
+/**
+ * Próximo protocolo do ano, na ordem de cadastro: DEN-2026-0001, DEN-2026-0002...
+ * Segue o mesmo padrão do código dos animais (AP-2026-0001). Protocolos antigos,
+ * com 6 letras e números aleatórios, continuam valendo e não entram na contagem.
+ */
+async function proximoProtocolo(trx, ano) {
+  const ultimo = await trx('denuncias')
+    .where('protocolo', 'like', `DEN-${ano}-%`)
+    .whereRaw('protocolo regexp ?', [`^DEN-${ano}-[0-9]{4,5}$`])
+    .orderByRaw('length(protocolo) desc, protocolo desc')
+    .forUpdate()
+    .first('protocolo');
+  const sequencia = ultimo ? Number(ultimo.protocolo.split('-')[2]) + 1 : 1;
+  return `DEN-${ano}-${String(sequencia).padStart(4, '0')}`;
 }
 
-function protocoloExiste(protocolo) {
-  return db('denuncias').where({ protocolo }).first('id');
+/** Grava a denúncia e gera o protocolo na mesma transação, para dois envios não pegarem o mesmo número. */
+function criar(dados, ano) {
+  return db.transaction(async (trx) => {
+    const protocolo = await proximoProtocolo(trx, ano);
+    const [id] = await trx('denuncias').insert({ ...dados, protocolo });
+    return { id, protocolo };
+  });
 }
 
 function buscarPorProtocolo(protocolo) {
@@ -36,4 +52,4 @@ function atualizarStatus(id, status) {
   return db('denuncias').where({ id }).update({ status, atualizado_em: db.fn.now() });
 }
 
-module.exports = { criar, protocoloExiste, buscarPorProtocolo, buscar, listar, atualizarStatus };
+module.exports = { criar, buscarPorProtocolo, buscar, listar, atualizarStatus };

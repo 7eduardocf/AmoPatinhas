@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { SessaoService } from '../../core/sessao/sessao.service';
+import { VerSenha } from '../../shared/components/ver-senha';
 import { camposIguais, cpfValido, mensagemDoErro, senhaValida } from '../../shared/formularios';
 import { DadosCadastro } from '../../shared/models/gestao';
 
@@ -14,7 +15,19 @@ type PerfilCadastro = 'tutor' | 'ong' | 'clinica';
 
 @Component({
   selector: 'app-cadastrar',
-  imports: [ReactiveFormsModule, RouterLink, MatFormField, MatLabel, MatInput, MatError, MatHint, MatButton, MatCheckbox],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatError,
+    MatHint,
+    MatSuffix,
+    MatButton,
+    MatCheckbox,
+    VerSenha,
+  ],
   templateUrl: './cadastrar.html',
   styleUrl: './auth.scss',
 })

@@ -23,8 +23,8 @@ const ETAPAS: StatusDenuncia[] = ['registrada', 'em_analise', 'encaminhada', 'en
       <form class="busca-protocolo" (submit)="$event.preventDefault(); consultar()" novalidate>
         <mat-form-field appearance="outline">
           <mat-label>Protocolo</mat-label>
-          <input matInput [formControl]="campo" placeholder="DEN-2026-XXXXXX" autocomplete="off" />
-          <mat-error>Use o formato DEN-2026-XXXXXX.</mat-error>
+          <input matInput [formControl]="campo" placeholder="DEN-2026-0001" autocomplete="off" />
+          <mat-error>Use o formato DEN-2026-0001.</mat-error>
         </mat-form-field>
         <button mat-flat-button type="submit" class="botao-consultar">Consultar</button>
       </form>
@@ -63,7 +63,8 @@ export class AcompanharDenuncia {
   readonly etapas = ETAPAS;
   readonly campo = new FormControl('', {
     nonNullable: true,
-    validators: [Validators.required, Validators.pattern(/^\s*DEN-\d{4}-[A-Za-z0-9]{6}\s*$/i)],
+    // DEN-2026-0001 (ordem de cadastro). Protocolos antigos, com 6 letras e números, continuam aceitos.
+    validators: [Validators.required, Validators.pattern(/^\s*DEN-\d{4}-(\d{4,5}|[A-Za-z0-9]{6})\s*$/i)],
   });
   readonly andamento = signal<AndamentoDenuncia | null>(null);
   readonly erro = signal<string | null>(null);

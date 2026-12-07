@@ -1,5 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIcon } from '@angular/material/icon';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
 import { SessaoService } from '../../core/sessao/sessao.service';
 import { Perfil } from '../../shared/models/gestao';
 import { RotuloPipe } from '../../shared/pipes/rotulo.pipe';
@@ -26,7 +29,7 @@ const MENU: ItemMenu[] = [
 /** Estrutura das páginas logadas: menu conforme o perfil e o conteúdo ao lado. */
 @Component({
   selector: 'app-painel-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, RotuloPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIcon, RotuloPipe],
   template: `
     <div class="conteiner painel">
       <aside class="lateral">
@@ -34,6 +37,12 @@ const MENU: ItemMenu[] = [
           <strong>{{ sessao.usuario()?.nome }}</strong>
           <span>{{ sessao.usuario()?.perfil | rotulo: 'perfil' }}</span>
         </p>
+        @if (demonstracao()) {
+          <button type="button" class="trocar-conta" (click)="trocarConta()">
+            <mat-icon svgIcon="switch-account" aria-hidden="true" />
+            Trocar de conta
+          </button>
+        }
         <nav aria-label="Painel">
           <ul>
             @for (item of menu(); track item.rota) {
@@ -98,7 +107,28 @@ const MENU: ItemMenu[] = [
     }
     a.ativo {
       background: var(--mata);
-      color: #fff;
+      color: var(--sobre-mata);
+    }
+    .trocar-conta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0 0 0.9rem;
+      padding: 0.35rem 0.75rem;
+      border: 1.5px solid var(--linha);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--mata);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .trocar-conta:hover {
+      border-color: var(--mata);
+    }
+    .trocar-conta mat-icon {
+      width: 1.2rem;
+      height: 1.2rem;
     }
     @media (min-width: 960px) {
       .painel {
@@ -120,6 +150,16 @@ const MENU: ItemMenu[] = [
 })
 export class PainelLayout {
   readonly sessao = inject(SessaoService);
+  private readonly router = inject(Router);
+  /** Só com os dados de demonstração: volta à tela Entrar para escolher outra conta. */
+  readonly demonstracao = toSignal(this.sessao.contasDemonstracao().pipe(map((contas) => contas.length > 0)), {
+    initialValue: false,
+  });
+
+  trocarConta(): void {
+    this.sessao.sair().subscribe(() => this.router.navigate(['/entrar']));
+  }
+
   readonly menu = computed(() => {
     const perfil = this.sessao.usuario()?.perfil;
     return MENU.filter((item) => perfil && item.perfis.includes(perfil));

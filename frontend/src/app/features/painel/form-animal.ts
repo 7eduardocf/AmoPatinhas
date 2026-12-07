@@ -5,6 +5,8 @@ import { MatButton } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { MatIcon } from '@angular/material/icon';
 import { MatSelect } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
@@ -14,13 +16,20 @@ import { SessaoService } from '../../core/sessao/sessao.service';
 import { AnimaisDados, InstituicoesDados } from '../../data/contratos';
 import { EstadoCarregando } from '../../shared/components/estado-carregando';
 import { hojeEmManaus, mensagemDoErro } from '../../shared/formularios';
-import { DadosAnimal, Especie, Porte, RespostaAnimal, Sexo, Situacao } from '../../shared/models/animal';
+import { DadosAnimal, Especie, Porte, Responsavel, RespostaAnimal, Sexo, Situacao } from '../../shared/models/animal';
+import { DataBrPipe } from '../../shared/pipes/data-br.pipe';
 import { RotuloPipe } from '../../shared/pipes/rotulo.pipe';
 
 const SITUACOES_POR_PERFIL: Record<string, Situacao[]> = {
   tutor: ['com_tutor', 'perdido'],
   ong: ['disponivel', 'em_tratamento', 'encontrado', 'perdido'],
   admin: ['disponivel', 'em_tratamento', 'com_tutor', 'perdido', 'encontrado'],
+};
+
+/** No cadastro feito pelo administrador, as situações dependem de quem será o responsável. */
+const SITUACOES_ADMIN: Record<'ong' | 'tutor', Situacao[]> = {
+  ong: ['disponivel', 'em_tratamento', 'encontrado', 'perdido'],
+  tutor: ['com_tutor', 'perdido'],
 };
 
 /** Cadastro (rota /painel/animais/novo) e edição (/painel/animais/:codigo/editar) de um animal. */
@@ -37,8 +46,12 @@ const SITUACOES_POR_PERFIL: Record<string, Situacao[]> = {
     MatError,
     MatHint,
     MatButton,
+    MatIcon,
+    MatRadioGroup,
+    MatRadioButton,
     EstadoCarregando,
     RotuloPipe,
+    DataBrPipe,
   ],
   templateUrl: './form-animal.html',
   styleUrl: './painel.scss',
@@ -66,19 +79,17 @@ export class FormAnimal {
   readonly situacaoOriginal = signal<Situacao | null>(null);
   readonly fotoAtual = signal<string | null>(null);
   readonly microchipFinal = signal<string | null>(null);
+  /** Na edição: quem responde pelo animal hoje (com os dados do tutor, quando a API manda). */
+  readonly responsavelAtual = signal<Responsavel | null>(null);
   readonly previa = signal<string | null>(null);
   private arquivoFoto: File | null = null;
 
+  readonly usuario = this.sessao.usuario;
   readonly perfil = computed(() => this.sessao.usuario()?.perfil ?? 'tutor');
   readonly ehAdmin = computed(() => this.perfil() === 'admin');
   readonly editando = computed(() => !!this.codigo());
-
-  /** Situações que o perfil pode escolher, mais a atual (ex.: "adotado") na edição. */
-  readonly situacoes = computed(() => {
-    const permitidas = SITUACOES_POR_PERFIL[this.perfil()] ?? [];
-    const atual = this.situacaoOriginal();
-    return atual && !permitidas.includes(atual) ? [atual, ...permitidas] : permitidas;
-  });
+  /** O administrador, ao cadastrar, escolhe entre uma ONG e um tutor. */
+  readonly escolheResponsavel = computed(() => this.ehAdmin() && !this.editando());
 
   /** O administrador escolhe a ONG responsável ao cadastrar. */
   readonly ongs = toSignal(
@@ -99,23 +110,48 @@ export class FormAnimal {
     microchip: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^\s*\d{9,15}\s*$/)] }),
     situacao: new FormControl<Situacao | ''>('', { nonNullable: true, validators: [Validators.required] }),
     dataResgate: new FormControl('', { nonNullable: true }),
+    tipoResponsavel: new FormControl<'ong' | 'tutor'>('ong', { nonNullable: true }),
     instituicaoId: new FormControl<number | null>(null),
+    tutorEmail: new FormControl('', { nonNullable: true }),
     caracteristicas: new FormControl('', { nonNullable: true }),
     descricao: new FormControl('', { nonNullable: true }),
+  });
+
+  readonly tipoResponsavel = toSignal(this.formulario.controls.tipoResponsavel.valueChanges, {
+    initialValue: this.formulario.controls.tipoResponsavel.value,
+  });
+
+  /** Situações que o perfil pode escolher, mais a atual (ex.: "adotado") na edição. */
+  readonly situacoes = computed(() => {
+    const permitidas = this.escolheResponsavel()
+      ? SITUACOES_ADMIN[this.tipoResponsavel()]
+      : (SITUACOES_POR_PERFIL[this.perfil()] ?? []);
+    const atual = this.situacaoOriginal();
+    return atual && !permitidas.includes(atual) ? [atual, ...permitidas] : permitidas;
   });
 
   constructor() {
     effect(() => {
       const codigo = this.codigo();
       if (codigo) this.carregar(codigo);
-      else if (!this.formulario.controls.situacao.value) {
-        this.formulario.controls.situacao.setValue(this.situacoes()[0] ?? '');
+    });
+    // No cadastro, a situação começa na primeira opção válida (e se ajusta quando o responsável muda)
+    effect(() => {
+      const opcoes = this.situacoes();
+      const situacao = this.formulario.controls.situacao;
+      if (!this.editando() && !opcoes.includes(situacao.value as Situacao)) {
+        situacao.setValue(opcoes[0] ?? '');
       }
     });
+    // ONG ou e-mail do tutor: só um dos dois é obrigatório, conforme a escolha do administrador
     effect(() => {
-      const instituicao = this.formulario.controls.instituicaoId;
-      instituicao.setValidators(this.ehAdmin() && !this.editando() ? [Validators.required] : []);
-      instituicao.updateValueAndValidity({ emitEvent: false });
+      const escolhe = this.escolheResponsavel();
+      const tipo = this.tipoResponsavel();
+      const { instituicaoId, tutorEmail } = this.formulario.controls;
+      instituicaoId.setValidators(escolhe && tipo === 'ong' ? [Validators.required] : []);
+      tutorEmail.setValidators(escolhe && tipo === 'tutor' ? [Validators.required, Validators.email] : []);
+      instituicaoId.updateValueAndValidity({ emitEvent: false });
+      tutorEmail.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -129,6 +165,7 @@ export class FormAnimal {
           return;
         }
         this.situacaoOriginal.set(animal.situacao);
+        this.responsavelAtual.set(animal.responsavel);
         this.fotoAtual.set(animal.fotoUrl);
         this.microchipFinal.set(animal.microchipFinal);
         const idade = animal.idadeEstimadaMeses;
@@ -189,8 +226,11 @@ export class FormAnimal {
       microchip: valor.microchip.trim() || null,
       bairro: valor.bairro.trim() || null,
       dataResgate: valor.dataResgate || null,
-      instituicaoId: valor.instituicaoId,
     };
+    if (this.escolheResponsavel()) {
+      if (valor.tipoResponsavel === 'tutor') dados.tutorEmail = valor.tutorEmail.trim();
+      else dados.instituicaoId = valor.instituicaoId;
+    }
     const codigo = this.codigo();
     if (codigo && !dados.microchip) delete (dados as Partial<DadosAnimal>).microchip;
 

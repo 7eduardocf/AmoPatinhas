@@ -5,7 +5,7 @@
       @if (editando()) {
         Código <strong class="codigo-gravado">{{ codigo() }}</strong>. As alterações aparecem na ficha pública.
       } @else {
-        O sistema gera o código de identificação (AP) automaticamente.
+        O sistema gera o código de identificação (ID) na ordem de cadastro: AP-2026-0001, AP-2026-0002…
       }
     </p>
   </div>
@@ -18,6 +18,82 @@
   <a mat-stroked-button [routerLink]="['/animais', codigo()]">Ver a ficha do animal</a>
 } @else {
   <form class="formulario-painel" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+    <fieldset>
+      <legend>Responsável pelo animal</legend>
+      @if (editando()) {
+        @if (responsavelAtual(); as responsavel) {
+          <div class="cartao-responsavel">
+            @if (responsavel.tipo === 'instituicao') {
+              <mat-icon svgIcon="volunteer-activism" aria-hidden="true" />
+              <div>
+                <strong>{{ responsavel.nome }}</strong>
+                <span>{{ responsavel.tipoInstituicao | rotulo: 'instituicao' }}, responsável desde {{ responsavel.desde | dataBr }}</span>
+              </div>
+            } @else if (responsavel.tipo === 'tutor' && responsavel.tutor; as tutor) {
+              <mat-icon svgIcon="person" aria-hidden="true" />
+              <div>
+                <strong>{{ tutor.nome }}</strong>
+                <span>Tutor responsável desde {{ responsavel.desde | dataBr }}</span>
+                <span class="dados-linha">{{ tutor.email }}{{ tutor.telefone ? ' · ' + tutor.telefone : '' }}</span>
+              </div>
+            } @else {
+              <mat-icon svgIcon="lock" aria-hidden="true" />
+              <div>
+                <strong>Tutor</strong>
+                <span>Responsável desde {{ responsavel.desde | dataBr }}. Dados pessoais protegidos.</span>
+              </div>
+            }
+          </div>
+        }
+        <p class="dados-linha">O responsável muda quando uma adoção é aprovada. O histórico fica na ficha do animal.</p>
+      } @else if (escolheResponsavel()) {
+        <mat-radio-group formControlName="tipoResponsavel" class="opcoes-responsavel" aria-label="Quem será o responsável">
+          <mat-radio-button value="ong">Uma ONG</mat-radio-button>
+          <mat-radio-button value="tutor">Um tutor (pessoa física)</mat-radio-button>
+        </mat-radio-group>
+        <div class="grade-campos">
+          @if (tipoResponsavel() === 'ong') {
+            <mat-form-field appearance="outline">
+              <mat-label>ONG responsável</mat-label>
+              <mat-select formControlName="instituicaoId">
+                @for (ong of ongs(); track ong.id) {
+                  <mat-option [value]="ong.id">{{ ong.nome }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>Escolha a ONG que vai cuidar do animal.</mat-error>
+            </mat-form-field>
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>E-mail da conta do tutor</mat-label>
+              <input matInput type="email" formControlName="tutorEmail" autocomplete="off" />
+              <mat-hint>O tutor precisa ter conta no AmoPatinhas.</mat-hint>
+              <mat-error>Informe o e-mail da conta do tutor.</mat-error>
+            </mat-form-field>
+          }
+        </div>
+      } @else if (usuario(); as conta) {
+        <div class="cartao-responsavel">
+          @if (perfil() === 'tutor') {
+            <mat-icon svgIcon="person" aria-hidden="true" />
+            <div>
+              <strong>{{ conta.nome }}</strong>
+              <span>Você será o tutor responsável.</span>
+              <span class="dados-linha">{{ conta.email }}{{ conta.telefone ? ' · ' + conta.telefone : '' }}</span>
+            </div>
+          } @else {
+            <mat-icon svgIcon="volunteer-activism" aria-hidden="true" />
+            <div>
+              <strong>{{ conta.instituicao?.nome ?? conta.nome }}</strong>
+              <span>A sua ONG será a responsável pelo animal.</span>
+            </div>
+          }
+        </div>
+        @if (perfil() === 'tutor') {
+          <p class="dados-linha">Seus dados pessoais aparecem só para você e para a administração, nunca para o público.</p>
+        }
+      }
+    </fieldset>
+
     <fieldset>
       <legend>Identificação</legend>
       <div class="grade-campos">
@@ -45,17 +121,6 @@
           }
           <mat-error>O microchip deve ter de 9 a 15 dígitos.</mat-error>
         </mat-form-field>
-        @if (ehAdmin() && !editando()) {
-          <mat-form-field appearance="outline">
-            <mat-label>ONG responsável</mat-label>
-            <mat-select formControlName="instituicaoId">
-              @for (ong of ongs(); track ong.id) {
-                <mat-option [value]="ong.id">{{ ong.nome }}</mat-option>
-              }
-            </mat-select>
-            <mat-error>Escolha a ONG que vai cuidar do animal.</mat-error>
-          </mat-form-field>
-        }
       </div>
     </fieldset>
 

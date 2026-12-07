@@ -1,18 +1,8 @@
 const denunciasRepository = require('../repositories/denuncias.repository');
 const { podeMudarStatusDenuncia } = require('../domain/transicoes');
 const { ErroApp } = require('../utils/erro-app');
-const { codigoAleatorio } = require('../utils/seguranca');
 const { apagarUpload, caminhoDoUpload } = require('../middlewares/upload');
 const { hojeEmManaus } = require('../utils/datas');
-
-async function gerarProtocolo() {
-  const ano = hojeEmManaus().slice(0, 4);
-  for (let tentativa = 0; tentativa < 5; tentativa += 1) {
-    const protocolo = `DEN-${ano}-${codigoAleatorio(6)}`;
-    if (!(await denunciasRepository.protocoloExiste(protocolo))) return protocolo;
-  }
-  throw new Error('Não foi possível gerar um protocolo único.');
-}
 
 /**
  * Registra a denúncia. Quando ela é anônima, nem a conta (se houver sessão)
@@ -23,19 +13,20 @@ async function registrar(usuario, dados, arquivo) {
     if (dados.dataOcorrencia && dados.dataOcorrencia > hojeEmManaus()) {
       throw new ErroApp(400, 'A data da ocorrência não pode estar no futuro.');
     }
-    const protocolo = await gerarProtocolo();
-    await denunciasRepository.criar({
-      protocolo,
-      categoria: dados.categoria,
-      descricao: dados.descricao,
-      data_ocorrencia: dados.dataOcorrencia ?? null,
-      local_referencia: dados.localReferencia,
-      bairro: dados.bairro ?? null,
-      anonima: dados.anonima,
-      usuario_id: dados.anonima ? null : (usuario?.id ?? null),
-      contato_retorno: dados.anonima ? null : (dados.contatoRetorno ?? null),
-      anexo: arquivo?.filename ?? null,
-    });
+    const { protocolo } = await denunciasRepository.criar(
+      {
+        categoria: dados.categoria,
+        descricao: dados.descricao,
+        data_ocorrencia: dados.dataOcorrencia ?? null,
+        local_referencia: dados.localReferencia,
+        bairro: dados.bairro ?? null,
+        anonima: dados.anonima,
+        usuario_id: dados.anonima ? null : (usuario?.id ?? null),
+        contato_retorno: dados.anonima ? null : (dados.contatoRetorno ?? null),
+        anexo: arquivo?.filename ?? null,
+      },
+      hojeEmManaus().slice(0, 4),
+    );
     return { protocolo, status: 'registrada' };
   } catch (erro) {
     if (arquivo) apagarUpload('denuncias', arquivo.filename);

@@ -13,6 +13,16 @@ export interface UsuarioSessao {
   instituicao: { id: number; nome: string; tipo: 'ong' | 'clinica'; aprovada: boolean } | null;
 }
 
+/** Conta de demonstração da tela Entrar (só existe com DADOS_DEMONSTRATIVOS=true na API). */
+export interface ContaDemonstracao {
+  conta: string;
+  nome: string;
+  perfil: Perfil;
+  instituicao: string | null;
+  descricao: string;
+  ativo: boolean;
+}
+
 export interface DadosCadastro {
   nome: string;
   email: string;

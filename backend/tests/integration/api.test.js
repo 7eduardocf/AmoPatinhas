@@ -62,6 +62,12 @@ describe('API do AmoPatinhas', () => {
     expect(resposta.body.itens.every((item) => item.tipo === 'clinica')).toBe(true);
   });
 
+  test('as ONGs e clínicas de demonstração não têm "Exemplo" no nome', async () => {
+    const resposta = await request(app).get('/api/instituicoes');
+    expect(resposta.body.itens.length).toBeGreaterThan(0);
+    expect(resposta.body.itens.some((item) => /exemplo/i.test(item.nome))).toBe(false);
+  });
+
   test('rota inexistente responde 404 em JSON', async () => {
     const resposta = await request(app).get('/api/nao-existe');
     expect(resposta.status).toBe(404);

@@ -1,6 +1,7 @@
 const animaisRepository = require('../repositories/animais.repository');
 const config = require('../config/env');
 const instituicoesRepository = require('../repositories/instituicoes.repository');
+const usuariosRepository = require('../repositories/usuarios.repository');
 const { ErroApp } = require('../utils/erro-app');
 const { hojeEmManaus } = require('../utils/datas');
 const { apagarUpload, enderecoPublico } = require('../middlewares/upload');
@@ -37,13 +38,27 @@ function finalDoMicrochip(microchip) {
 }
 
 /**
- * Dados de contato só são exibidos quando o responsável é uma instituição.
- * Quando é um tutor (pessoa física), nenhum dado pessoal é enviado.
+ * Privacidade (LGPD): nome, e-mail e telefone de um tutor (pessoa física) só aparecem
+ * para o próprio tutor e para a administração. Para o público, a ficha diz apenas
+ * que o animal tem tutor e desde quando. Instituições mostram os contatos normalmente.
  */
-function paraResponsavel(vinculo) {
+function podeVerTutor(usuario, tutorId) {
+  if (!usuario) return false;
+  return usuario.perfil === 'admin' || usuario.id === tutorId;
+}
+
+function paraResponsavel(vinculo, usuario = null) {
   if (!vinculo) return null;
   if (vinculo.tipo === 'tutor') {
-    return { tipo: 'tutor', desde: vinculo.inicio };
+    const responsavel = { tipo: 'tutor', desde: vinculo.inicio };
+    if (podeVerTutor(usuario, vinculo.usuario_id)) {
+      responsavel.tutor = {
+        nome: vinculo.tutor_nome,
+        email: vinculo.tutor_email,
+        telefone: vinculo.tutor_telefone ?? null,
+      };
+    }
+    return responsavel;
   }
   return {
     tipo: 'instituicao',
@@ -54,6 +69,26 @@ function paraResponsavel(vinculo) {
     telefone: vinculo.instituicao_telefone,
     email: vinculo.instituicao_email,
   };
+}
+
+/** Histórico de responsáveis, do mais antigo ao atual. O nome do tutor segue a mesma regra acima. */
+function paraHistorico(vinculos = [], usuario = null) {
+  return vinculos.map((vinculo) =>
+    vinculo.tipo === 'tutor'
+      ? {
+          tipo: 'tutor',
+          inicio: vinculo.inicio,
+          fim: vinculo.fim ?? null,
+          nome: podeVerTutor(usuario, vinculo.usuario_id) ? vinculo.tutor_nome : null,
+        }
+      : {
+          tipo: 'instituicao',
+          inicio: vinculo.inicio,
+          fim: vinculo.fim ?? null,
+          nome: vinculo.instituicao_nome,
+          tipoInstituicao: vinculo.instituicao_tipo,
+        },
+  );
 }
 
 async function listar(filtros) {
@@ -77,7 +112,7 @@ async function obterPorCodigo(codigo, usuario = null) {
     throw new ErroApp(404, `Nenhum animal encontrado com o código ${codigo.toUpperCase()}.`);
   }
 
-  const { animal, registrosSaude, vinculoAtual } = resultado;
+  const { animal, registrosSaude, vinculoAtual, historicoVinculos } = resultado;
   const tipos = new Set(registrosSaude.map((registro) => registro.tipo));
 
   return {
@@ -93,7 +128,8 @@ async function obterPorCodigo(codigo, usuario = null) {
       possuiMicrochip: Boolean(animal.microchip),
       microchipFinal: finalDoMicrochip(animal.microchip),
       historicoSaude: registrosSaude,
-      responsavel: paraResponsavel(vinculoAtual),
+      responsavel: paraResponsavel(vinculoAtual, usuario),
+      historicoResponsaveis: paraHistorico(historicoVinculos, usuario),
       permissoes: permissoesSobreAnimal(usuario, vinculoAtual),
     },
     dadosDemonstrativos: config.dadosDemonstrativos,
@@ -119,6 +155,9 @@ function paraColunas(dados) {
     data_resgate: dados.dataResgate ?? null,
   };
 }
+
+/** Situações possíveis quando o responsável é um tutor (pessoa física). */
+const SITUACOES_COM_TUTOR = ['com_tutor', 'perdido'];
 
 function conferirSituacao(usuario, situacao, situacaoAtual = null) {
   if (situacao === situacaoAtual) return;
@@ -146,6 +185,20 @@ async function definirResponsavel(usuario, dados) {
     return { tipo: 'instituicao', instituicao_id: usuario.instituicao_id, inicio: dados.dataResgate ?? hoje };
   }
   if (usuario.perfil === 'admin') {
+    // O administrador pode cadastrar o animal de um tutor, informando o e-mail da conta dele
+    if (dados.tutorEmail) {
+      if (!SITUACOES_COM_TUTOR.includes(dados.situacao)) {
+        throw new ErroApp(400, 'Um animal com tutor fica na situação "Com tutor" ou "Perdido".');
+      }
+      const tutor = await usuariosRepository.buscarPorEmail(dados.tutorEmail);
+      if (!tutor || tutor.perfil !== 'tutor' || !tutor.ativo) {
+        throw new ErroApp(400, 'Não encontramos uma conta de tutor ativa com este e-mail.');
+      }
+      return { tipo: 'tutor', usuario_id: tutor.id, inicio: hoje };
+    }
+    if (dados.situacao === 'com_tutor') {
+      throw new ErroApp(400, 'Para a situação "Com tutor", informe o e-mail da conta do tutor.');
+    }
     const instituicao = dados.instituicaoId ? await instituicoesRepository.buscar(dados.instituicaoId) : null;
     if (!instituicao || !instituicao.aprovada || instituicao.tipo !== 'ong') {
       throw new ErroApp(400, 'Escolha a ONG que ficará responsável pelo animal.');
@@ -229,6 +282,7 @@ module.exports = {
   listar,
   obterPorCodigo,
   finalDoMicrochip,
+  podeVerTutor,
   criar,
   atualizar,
   definirFoto,
